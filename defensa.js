@@ -50,7 +50,7 @@
     var b = this.box.style; b.width = w + 'px'; b.height = h + 'px'; b.left = Math.round((W - w) / 2) + 'px'; b.top = Math.round((H - h) / 2) + 'px';
     this.scale = sc; this.stg.style.transform = 'scale(' + sc + ')'; this.lp.size(w, h);
   };
-  Screen.prototype.skip = function () { return this.kind === 'fv' ? [72, 1460, 936, 400] : null; };
+  Screen.prototype.skip = function () { var c = this.qrCard; return this.kind === 'fv' && c && c.style.display !== 'none' && !c.entra ? [72, 1460, 936, 400] : null; };
 
   /* Ruido líquido (fbm con deformación de dominio): el frente de la gota nunca es un círculo. */
   function hs(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
@@ -66,7 +66,7 @@
     if (scr.wOld && scr.wOld.parentNode) { scr.wOld.parentNode.removeChild(scr.wOld); stopIn(scr.wOld); }
     if (scr.lay) scr.lay.style.visibility = '';
     var old = scr.lay, nu = document.createElement('div'); nu.className = 'lay'; build(nu); scr.wOld = old;
-    if (RED || scr.sec < 0) { old.parentNode.removeChild(old); scr.stg.insertBefore(nu, scr.stg.firstChild); scr.lay = nu; return; }
+    if (RED || scr.sec < 0) { old.parentNode.removeChild(old); scr.stg.insertBefore(nu, scr.stg.firstChild); scr.lay = nu; if (scr.onGota) { var h = scr.onGota; scr.onGota = null; h(null); } return; }
     var cv = scr.wv, W = scr.N[0], H = scr.N[1], dpr = scr.lp.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
     cv.width = (W * scr.scale * dpr) | 0; cv.height = (H * scr.scale * dpr) | 0;
     var x = cv.getContext('2d'), cols = scr.lp.cols, c = cv.width / cols, rows = Math.ceil(cv.height / c), sk = scr.skip(), k2 = cv.width / W;
@@ -82,6 +82,7 @@
     for (var i0 = 0; i0 < D.length; i0++) D[i0] = Math.max(0, D[i0] / mx);
     scr.stg.insertBefore(nu, scr.stg.firstChild); nu.style.visibility = 'hidden';
     var t0 = performance.now(), swapped = false;
+    if (scr.onGota) { var hk = scr.onGota; scr.onGota = null; hk({ t0: t0, D: D, cols: cols, rows: rows, cs: W / cols }); }
     function f(now) {
       var t = (now - t0) / 1000, p = t / GOTA_T, ph = p < 0.5 ? p * 2 : (p - 0.5) * 2;
       if (!swapped && p >= 0.5) { swapped = true; nu.style.visibility = ''; scr.lay = nu; if (old.parentNode) old.parentNode.removeChild(old); stopIn(old); }
@@ -127,11 +128,18 @@
       var t = cv.t; x.clearRect(0, 0, S, S);
       x.fillStyle = QBG; cell(x, 0, 0, S, ms * 1.4);
       var lim = upto == null ? cv.mods.length : upto;
-      for (var i = 0; i < lim; i++) { var p = cv.mods[i], sz = ms * 0.92; x.fillStyle = qcol(lvl(p[0], p[1], t)); cell(x, (p[1] + q) * ms + (ms - sz) / 2, (p[0] + q) * ms + (ms - sz) / 2, sz, sz * 0.3); }
+      var rv = cv.rev, rt = cv.rt;
+      /* rampa de encendido: de apagado a su nivel, pasando por un destello (como las celdas de la gota) */
+      function ramp(d) { if (d == null) return 0; var k = Math.max(0, Math.min(1, (rt - d) / 0.45)); return k * k * (3 - 2 * k); }
+      for (var i = 0; i < lim; i++) {
+        var p = cv.mods[i], sz = ms * 0.92, L = lvl(p[0], p[1], t);
+        if (rv) { var e = ramp(cv.del && cv.del[i]); if (e <= 0.01) continue; sz *= 0.6 + 0.4 * e; L = Math.min(5, 1.2 + (L - 1.2) * e + 1.1 * Math.sin(Math.PI * e)); }
+        x.fillStyle = qcol(L); cell(x, (p[1] + q) * ms + (ms - sz) / 2, (p[0] + q) * ms + (ms - sz) / 2, sz, sz * 0.3);
+      }
       var ek = cv.eyeK;
       [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (e, j) {
         var X = (e[1] + q) * ms, Y = (e[0] + q) * ms, L = lvl(e[0] + 3, e[1] + 3, t + j);
-        x.globalAlpha = ek;
+        x.globalAlpha = rv ? ramp(cv.eyeDel && cv.eyeDel[j]) : ek;
         x.fillStyle = qcol(L); cell(x, X, Y, 7 * ms, ms * 0.9);
         x.fillStyle = QBG; cell(x, X + ms, Y + ms, 5 * ms, ms * 0.6);
         x.fillStyle = qcol(Math.min(5, L + 0.3)); cell(x, X + 2 * ms, Y + 2 * ms, 3 * ms, ms * 0.45);
@@ -139,7 +147,7 @@
       });
       // isotipo de la marca al centro
       var iw = (hole * 2 + 1) * ms * 0.78, sc = iw / 49.5057, ox = (c0 + q + 0.5) * ms - iw / 2, oy = (c0 + q + 0.5) * ms - 47.8554 * sc / 2;
-      x.save(); x.globalAlpha = ek; x.translate(ox, oy); x.scale(sc, sc);
+      x.save(); x.globalAlpha = rv ? ramp(cv.isoDel) : ek; x.translate(ox, oy); x.scale(sc, sc);
       D.iso.forEach(function (d, i) { x.fillStyle = QR_CLARO ? (i === 0 ? '#004D40' : '#19B99A') : (i === 0 ? '#F5F4EB' : '#1DE9B6'); x.fill(new Path2D(d)); });
       x.restore(); x.globalAlpha = 1;
     };
@@ -155,47 +163,33 @@
     }
     return cv;
   }
-  /** Las celdas del fondo se desprenden de la grilla y fluyen como gotas hasta su lugar en el código.
-      Llegan en un frente de ruido líquido (no en orden ni al azar) y se estiran en la dirección en que viajan. */
-  function assemble(scr, cv) {
-    if (RED || !cv.mods) return;
-    var fly = document.createElement('canvas'); fly.className = 'fly'; fly.width = scr.N[0]; fly.height = scr.N[1];
-    fly.style.width = scr.N[0] + 'px'; fly.style.height = scr.N[1] + 'px'; scr.stg.appendChild(fly);
-    var fx = fly.getContext('2d'), sr = scr.stg.getBoundingClientRect(), wr = cv.getBoundingClientRect(), sc = sr.width / scr.N[0];
-    var ox = (wr.left - sr.left) / sc, oy = (wr.top - sr.top) / sc, S = wr.width / sc;
-    var grid = scr.N[0] / scr.lp.cols, msz = S / (cv.qn + 4), list = [], seed = Math.random() * 50;
-    var n = cv.qn, fo = [hash(seed) , hash(seed + 3)]; // origen del frente líquido dentro del código
-    cv.mods.forEach(function (p, i) {
-      var u = p[1] / n, v = p[0] / n;
-      var ang = flow(u * 2.2 + seed, v * 2.2, 0) * 12.566 + hash(i * 13 + 5) * 1.2, rad = (0.3 + 0.7 * fbm(u * 3 + seed, v * 3 - seed)) * Math.min(scr.N[0], scr.N[1]) * 0.62;
-      var gx = Math.round(Math.max(0, Math.min(scr.N[0] - grid, ox + S / 2 + Math.cos(ang) * rad)) / grid), gy = Math.round(Math.max(0, Math.min(scr.N[1] - grid, oy + S / 2 + Math.sin(ang) * rad)) / grid);
-      var sx = gx * grid + grid * 0.1, sy = gy * grid + grid * 0.1, tx = ox + (p[1] + 2) * msz, ty = oy + (p[0] + 2) * msz;
-      // curva: un punto de control empujado por el flujo, para que el recorrido se doble como un líquido
-      var mx = (sx + tx) / 2, my = (sy + ty) / 2, dx = tx - sx, dy = ty - sy, L = Math.sqrt(dx * dx + dy * dy) || 1, bend = (flow(sx / 400 + seed, sy / 400, 1) - 0.5) * 1.6;
-      var d = Math.sqrt((u - fo[0]) * (u - fo[0]) + (v - fo[1]) * (v - fo[1]));
-      list.push({ p: p, sx: sx, sy: sy, tx: tx, ty: ty, cx: mx - dy / L * L * bend * 0.5, cy: my + dx / L * L * bend * 0.5, d: 0.15 + d * 1.1 + fbm(u * 4 + seed, v * 4) * 0.5 });
-    });
-    list.sort(function (a, b) { return a.d - b.d; }); cv.mods = list.map(function (l) { return l.p; });
-    var t0 = performance.now(), DUR = 1.6;
-    cv.busy = true; cv.eyeK = 0; cv.draw(0);
-    function bz(a, b, c, k) { var j = 1 - k; return j * j * a + 2 * j * k * b + k * k * c; }
-    function f(now) {
-      var t = (now - t0) / 1000, done = 0; fx.clearRect(0, 0, scr.N[0], scr.N[1]);
-      for (var i = 0; i < list.length; i++) {
-        var md = list[i], k = inout((t - md.d) / DUR);
-        if (k >= 1) { done++; continue; }
-        if (k <= 0) { fx.fillStyle = col(4.2); cell(fx, md.sx, md.sy, grid * 0.8, grid * 0.18); continue; }
-        var X = bz(md.sx, md.cx, md.tx, k), Y = bz(md.sy, md.cy, md.ty, k), k2 = Math.min(1, k + 0.04);
-        var vx = bz(md.sx, md.cx, md.tx, k2) - X, vy = bz(md.sy, md.cy, md.ty, k2) - Y, sp = Math.sqrt(vx * vx + vy * vy);
-        var s = grid * 0.8 + (msz * 0.86 - grid * 0.8) * k, st = 1 + Math.min(0.7, sp / (s * 1.5)) * (1 - k); // se estira al viajar
-        fx.save(); fx.translate(X + s / 2, Y + s / 2); fx.rotate(Math.atan2(vy, vx)); fx.scale(st, 1 / Math.sqrt(st));
-        fx.fillStyle = col(4.2 + 0.8 * k); cell(fx, -s / 2, -s / 2, s, s * 0.32); fx.restore();
-      }
-      cv.t = now / 1000; cv.eyeK = Math.max(0, Math.min(1, (t - 0.6) / 1.2));
-      cv.draw(done);
-      if (done < list.length) requestAnimationFrame(f); else { fly.parentNode.removeChild(fly); cv.busy = false; cv.eyeK = 1; cv.draw(); }
+  /** El código se enciende en su lugar, módulo a módulo, con la rampa de luminancia del Liquid Pixel.
+      Con la gota (g): cada módulo se enciende justo cuando la gota se escurre de su celda, así el QR queda
+      donde el líquido se retira. Sin gota: un frente de ruido líquido que nace en un punto al azar del código. */
+  function reveal(scr, cv, g, card) {
+    card = card || scr.qrCard;
+    if (RED || !cv.mods) { card.entra = false; card.style.visibility = ''; cv.rev = null; cv.busy = false; cv.draw(); return; }
+    var n = cv.qn, sr = scr.stg.getBoundingClientRect(), wr = cv.getBoundingClientRect(), k = sr.width / scr.N[0];
+    var ox = (wr.left - sr.left) / k, oy = (wr.top - sr.top) / k, ms = wr.width / k / (n + 4), seed = Math.random() * 50, fo = [hash(seed), hash(seed + 3)];
+    function when(r, c) { // segundos desde t0 en que se enciende la celda (r, c) del código
+      var u = c / n, v = r / n, j = fbm(u * 4 + seed, v * 4) * 0.25;
+      if (!g) { var d = Math.sqrt((u - fo[0]) * (u - fo[0]) + (v - fo[1]) * (v - fo[1])); return 0.1 + d * 1.0 + j * 1.6; }
+      var X = ox + (c + 2.5) * ms, Y = oy + (r + 2.5) * ms, q = Math.min(g.cols - 1, Math.max(0, Math.floor(X / g.cs))), rr = Math.min(g.rows - 1, Math.max(0, Math.floor(Y / g.cs)));
+      return GOTA_T * (0.5 + 0.3 * g.D[rr * g.cols + q]) + 0.12 + j; // inicio del escurrimiento en esa celda + un respiro
     }
-    requestAnimationFrame(f);
+    cv.del = cv.mods.map(function (p) { return when(p[0], p[1]); });
+    cv.eyeDel = [[3, 3], [3, n - 4], [n - 4, 3]].map(function (e) { return when(e[0], e[1]) + 0.15; });
+    cv.isoDel = when(n >> 1, n >> 1) + 0.25;
+    var t0 = g ? g.t0 : performance.now(), end = Math.max.apply(null, cv.del.concat(cv.eyeDel, [cv.isoDel])) + 0.6, tok = {};
+    cv.rev = tok; cv.busy = true; cv.rt = 0; cv.draw();
+    if (!g) { card.entra = false; card.style.visibility = ''; }
+    (function f(now) {
+      if (cv.rev !== tok) return;
+      var t = (now - t0) / 1000;
+      if (card.entra && t >= GOTA_T * 0.5) { card.entra = false; card.style.visibility = ''; } // aparece bajo la gota, al cambiar de sección
+      cv.t = now / 1000; cv.rt = t; cv.draw();
+      if (t < end) requestAnimationFrame(f); else { cv.rev = null; cv.busy = false; cv.draw(); }
+    })(performance.now());
   }
   function qrCard(m, S, label, title, url, style) {
     var w = document.createElement('div'); w.className = 'qrc'; w.setAttribute('style', style);
@@ -276,8 +270,50 @@
 
   /* ---------- gráficas y diagramas de la Flip de branding: hechas de celdas que se encienden en un frente líquido ---------- */
   function ldl(x, y, sd) { return (0.15 + fbm(x * 0.16 + sd, y * 0.16 - sd) * 1.5 + (x + y) * 0.012).toFixed(2); }
-  function sq(x, y, s, fill, dl, extra) { return '<rect class="lc" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + s.toFixed(1) + '" rx="' + (s * 0.24).toFixed(1) + '" fill="' + fill + '" style="animation-delay:' + dl + 's"' + (extra || '') + '/>'; }
-  function svgWrap(W, H, body) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="display:block;overflow:visible">' + body + '</svg>'; }
+  /* Motor de celdas de las gráficas: cada celda se ENCIENDE en su lugar (rampa de luminancia por la paleta del LP),
+     en un frente de ruido líquido, y después respira con el mismo flujo de la grilla. Nada viaja ni aparece de golpe. */
+  var LV = { '#1DE9B6': 5, '#19B99A': 4.2, '#0c8b6f': 3.3, '#0c4d40': 2.3, '#0f2e28': 1.2, '#3a4a45': 0.9, '#2a3431': 0.8, '#1a2a26': 0.75, '#152320': 0.55, '#151a19': 0.45 };
+  var CUR = [], ARTS = {}, artN = 0;
+  function sq(x, y, s, fill, dl, k) { CUR.push({ x: x, y: y, s: s, L: LV[fill] != null ? LV[fill] : 1, d: +dl, k: k || 0 }); return ''; }
+  /** Cadena de celdas a lo largo de una polilínea: la energía la recorre como una onda (k = 1). */
+  function chain(pts, s, gap, dl, L) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy), n = Math.max(1, Math.floor(len / (s + gap)));
+      for (var j = 0; j < n; j++) { var f = (j + 0.5) / n; CUR.push({ x: a[0] + dx * f - s / 2, y: a[1] + dy * f - s / 2, s: s, L: L || 2, d: dl + (i + f) * 0.12, k: 1, u: i + f }); }
+    }
+  }
+  function bez(p0, p1, p2, p3, n) { var o = []; for (var i = 0; i <= n; i++) { var t = i / n, u = 1 - t; o.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return o; }
+  function svgWrap(W, H, body) {
+    var id = 'a' + (artN++); ARTS[id] = { W: W, H: H, cells: CUR }; CUR = [];
+    return '<div class="art" data-a="' + id + '" style="position:relative;width:' + W + 'px;height:' + H + 'px"><canvas width="' + W + '" height="' + H + '" style="position:absolute;top:0;left:0;width:' + W + 'px;height:' + H + 'px"></canvas>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="position:absolute;top:0;left:0;display:block;overflow:visible">' + body + '</svg></div>';
+  }
+  function artStart(root, wait) {
+    [].forEach.call(root.querySelectorAll('.art'), function (el) {
+      var A = ARTS[el.getAttribute('data-a')]; if (!A) return; delete ARTS[el.getAttribute('data-a')];
+      var cv = el.querySelector('canvas'), x = cv.getContext('2d'), t0 = performance.now() + (wait || 0) * 1000, last = 0, cells = A.cells;
+      cells.forEach(function (c) { c.v = 0; });
+      function fr(now) {
+        if (!el.isConnected && last) return;
+        if (now - last < 40) { requestAnimationFrame(fr); return; } // ~25 fps: liviano para la Flip
+        var t = (now - t0) / 1000, dt = last ? Math.min(0.1, (now - last) / 1000) : 0.04; last = now;
+        x.clearRect(0, 0, A.W, A.H);
+        for (var i = 0; i < cells.length; i++) {
+          var c = cells[i], on = smooth01((t - c.d) / 0.9), tgt;
+          if (c.k === 1) { var w = Math.sin(6.283 * (t * 0.45 - (c.u || 0) * 0.5)); tgt = (c.L + 2.6 * Math.pow(Math.max(0, w), 3)) * on; }
+          else { var fl = flow(c.x / 260, c.y / 260, t * 0.6) - 0.5; tgt = c.L * on + (c.L >= 3 ? 0.9 : 0.35) * fl * on; }
+          c.v += (tgt - c.v) * (1 - Math.exp(-dt / 0.4)); // rampa de luminancia de ~0,4 s
+          if (c.v < 0.12) continue;
+          x.fillStyle = col(Math.min(5, c.v)); var sz = c.s * (0.82 + 0.18 * Math.min(1, c.v / Math.max(0.5, c.L)));
+          cell(x, c.x + (c.s - sz) / 2, c.y + (c.s - sz) / 2, sz, sz * 0.24);
+        }
+        if (RED && t > 3) return;
+        requestAnimationFrame(fr);
+      }
+      requestAnimationFrame(fr);
+    });
+  }
+  function smooth01(v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
   function T(x, y, t, sz, fill, anchor, w, dl) { return '<text class="lt" x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="' + (fill || '#c5cbc8') + '" font-weight="' + (w || 400) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + ' style="animation-delay:' + (dl || 1.2) + 's">' + t + '</text>'; }
   var SRC = '#7f8985';
   function chNum(str, W) { // número grande hecho de celdas (fuente de píxeles del Liquid Pixel)
@@ -326,12 +362,50 @@
     var b = '', y1 = 330;
     b += node(0, y1, 250, 'Hogar', 'el aparato en el cajón', 0, 0.2) + node(340, y1, 250, 'e-cycle', 'clasifica · traza · educa', 1, 0.5) + node(680, y1, 280, 'Operador', 'Pañiwe (objetivo)', 0, 0.8) + node(1050, y1, 280, 'Valorizador', 'Midas · Chilenter', 0, 1.1);
     b += node(650, 40, 340, 'Sistema de gestión', 'TRAEE (GRANSIC)', 0, 1.4) + node(1050, 40, 280, 'Productores', 'obligados por la REP', 0, 1.6) + node(340, 620, 250, 'Municipalidad', 'La Florida · puntos', 0, 1.8);
-    b += flowLine('M250 386 H340', '#1DE9B6', 0, 0.7) + flowLine('M590 386 H680', '#1DE9B6', 0, 1.0) + flowLine('M960 386 H1050', '#1DE9B6', 0, 1.3);
+    chain([[256, 386], [334, 386]], 14, 8, 0.7, 2.2); chain([[596, 386], [674, 386]], 14, 8, 1.0, 2.2); chain([[966, 386], [1044, 386]], 14, 8, 1.3, 2.2);
+    chain(bez([465, 324], [465, 180], [560, 96], [644, 96], 14), 14, 10, 2.2, 1.6);
+    chain([[465, 614], [465, 448]], 12, 12, 2.0, 0.9);
     b += flowLine('M1050 96 H990', '#f2a65a', 1, 1.8) + flowLine('M820 152 V330', '#f2a65a', 1, 1.9);
-    b += flowLine('M465 330 C465 180 560 96 680 96', '#1DE9B6', 1, 2.2) + flowLine('M465 620 V442', '#9aa39f', 1, 2.0);
     b += T(1000, 262, '$ financia', 22, '#f2a65a', 'middle', 700, 2.0) + T(560, 170, 'el dato trazado', 22, '#1DE9B6', '', 700, 2.4);
     b += T(0, 800, 'Mapa de actores de la investigación. e-cycle opera entre el hogar y el operador. Sin contacto con Pañiwe ni TRAEE.', 22, SRC, '', 400, 2.6);
     return svgWrap(1330, 812, b);
+  }
+  function chLinea() { // del decreto a la meta: la fecha que obliga
+    var P = [['17 jul 2025', 'Se firma el DS 22', 0], ['7 may 2026', 'Se publica en el Diario Oficial', 1], ['feb–jul 2026', 'Piloto TRAEE y Pañiwe en La Florida', 1], ['mayo 2028', 'Las metas se vuelven exigibles', 2]];
+    var W = 1500, y = 200, b = '', xs = [60, 470, 880, 1340];
+    chain([[60, y], [1340, y]], 18, 10, 0.3, 1.4);
+    P.forEach(function (p, i) {
+      var big = p[2] === 2, s = big ? 64 : 44;
+      for (var a = 0; a < 2; a++) for (var c = 0; c < 2; c++) sq(xs[i] - s + c * (s + 6) - 3, y - s + a * (s + 6) - 3, s, big ? '#1DE9B6' : '#19B99A', (0.4 + i * 0.45 + (a + c) * 0.08).toFixed(2));
+      b += T(xs[i] - (big ? 70 : 50), y - 100 - (big ? 20 : 0), p[0], big ? 44 : 32, big ? '#1DE9B6' : '#F5F4EB', '', 800, 0.8 + i * 0.45);
+      b += T(xs[i] - (big ? 70 : 50), y + 120, p[1], 26, '#c5cbc8', '', 400, 1 + i * 0.45);
+    });
+    b += T(0, y + 220, 'Fuentes: Diario Oficial (DS 22/2025) y Oyarzún (2026). e-cycle no participó en el piloto.', 22, SRC, '', 400, 2.6);
+    return svgWrap(W, y + 236, b);
+  }
+  function chPasos() { // los 7 pasos del recorrido: lo que existe y lo que se simula
+    var P = ['Declarado', 'Entregado', 'Retirado', 'Recibido y pesado', 'En lote', 'Valorizador', 'Reporte REP'], W = 1700, y = 180, b = '', st = 230;
+    chain([[80, y], [80 + 6 * st, y]], 16, 10, 0.3, 1.2);
+    P.forEach(function (p, i) {
+      var real = i < 2, x0 = 80 + i * st, s = 34;
+      for (var a = 0; a < 3; a++) for (var c = 0; c < 3; c++) if (real || (a + c) % 2 === 0) sq(x0 - 52 + c * (s + 2), y - 52 + a * (s + 2), s, real ? '#1DE9B6' : '#0c8b6f', (0.4 + i * 0.3 + (a + c) * 0.05).toFixed(2));
+      b += T(x0, y + 100, (i + 1) + '. ' + p, 26, real ? '#F5F4EB' : '#c5cbc8', 'middle', real ? 800 : 500, 0.8 + i * 0.3);
+      b += T(x0, y + 136, real ? 'existe hoy' : 'simulado', 22, real ? '#1DE9B6' : '#f2a65a', 'middle', 700, 1 + i * 0.3);
+    });
+    b += T(0, y + 230, 'Backend de prueba: los pasos 1 y 2 quedan registrados; del 3 al 7 los haría el operador (proyección).', 24, SRC, '', 400, 3);
+    return svgWrap(W, y + 246, b);
+  }
+  function chContenedor() { // lo que se vio en terreno: un punto de RAEE con cualquier residuo
+    var b = '', s = 64, g = 10, n = 8;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      var h = hash(r * 17 + c * 5 + 3), raee = h < 0.38;
+      sq(c * (s + g), r * (s + g) + 40, s, raee ? '#19B99A' : (h < 0.62 ? '#3a4a45' : h < 0.82 ? '#2a3431' : '#0c4d40'), ldl(c * 3, r * 3, 9));
+    }
+    b += '<rect class="lt" x="-14" y="26" width="' + (n * (s + g) + 18) + '" height="' + (n * (s + g) + 18) + '" rx="28" fill="none" stroke="#2c3a36" stroke-width="4" style="animation-delay:.2s"/>';
+    var y = n * (s + g) + 110;
+    b += T(0, y, 'En el punto de RAEE', 40, '#F5F4EB', '', 800, 1.6) + T(0, y + 50, 'termina cualquier residuo.', 40, '#F5F4EB', '', 800, 1.7);
+    b += T(0, y + 100, 'Relato en la junta de vecinos, terreno en La Florida (20/10/2026).', 22, SRC, '', 400, 1.9);
+    return svgWrap(n * (s + g), y + 116, b);
   }
   function chBench() { // posicionamiento según información pública revisada
     var W = 1100, H = 640, b = '';
@@ -369,7 +443,8 @@
     if (m === 4) { principios(host, false); }
     if (m === 5) {
       var card = qrCard(D.qr.jur, 470, 'Código QR al modo jurado', '', '', 'left:1000px;top:250px;padding:28px;border-radius:44px');
-      host.appendChild(card); setTimeout(function () { assemble(scr, card.qr); }, 450);
+      host.appendChild(card); card.qr.rev = {}; card.qr.draw();
+      if (first && !RED) scr.onGota = function (g) { reveal(scr, card.qr, g, card); }; else setTimeout(function () { reveal(scr, card.qr, null, card); }, 100);
       host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:1000px;top:800px;width:526px;text-align:center">e-cycle-tau.vercel.app/?jurado</div>');
     }
     if (m === 6) host.innerHTML = '<div class="browser rvv" style="left:96px;top:220px;width:900px"><div class="bb"><i></i><i></i><i></i><b>Gestión · operador</b></div><img src="img/ges.jpg" alt="Diseño de Gestión"></div>' +
@@ -396,22 +471,27 @@
     var ph = scr.lay.querySelector('.phone'), sh = scr.lay.querySelector('.shadeT');
     if (ph) ph.style.display = app ? '' : 'none'; if (sh) sh.style.display = app || fv.ch ? '' : 'none';
     if (scr.qrCard) {
-      var was = scr.qrCard.style.display !== 'none';
-      scr.qrCard.style.display = app ? '' : 'none';
-      if (app && !was) setTimeout(function () { assemble(scr, scr.qr); }, 300);
+      var card = scr.qrCard, was = card.style.display !== 'none';
+      if (!app) { card.style.display = 'none'; card.entra = false; card.qr.rev = null; card.qr.busy = false; }
+      else if (!was) { // el QR nace con la gota: queda oculto bajo el líquido y se enciende donde este se escurre
+        card.style.display = ''; card.style.visibility = 'hidden'; card.entra = true; card.qr.rev = {}; card.qr.del = null;
+        if (first && !RED) scr.onGota = function (g) { reveal(scr, scr.qr, g); };
+        else reveal(scr, scr.qr, null);
+      }
     }
     var host = document.createElement('div'), t = app ? mo.fa : (fv.t || ['', '', '']); host.className = 'vin';
     var lg = scr.lay.querySelector('.logoS'); if (lg) lg.style.display = m === 0 ? 'none' : '';
     if (!app && fv.ch === 'cajon') host.innerHTML = '<div class="fch" style="left:96px;top:560px">' + chCajon(3, 210) + '</div>';
     if (!app && fv.num) { lp.dim = 0.6; host.innerHTML = '<div class="fch" style="left:96px;top:640px">' + chNum(fv.num, 888) + '</div>'; }
+    if (!app && fv.ch === 'contenedor') host.innerHTML = '<div class="fch" style="left:136px;top:520px">' + chContenedor() + '</div>';
     if (!app && fv.ch === 'principios') { lp.dim = 0.5; var g = principios(host, false); g.className = 'pr col'; }
     swap(scr.lay.querySelector('.txt'), t[0] || t[1] || t[2] ? txt(t, fv.num ? { l: 96, b: 170, w: 888, ey: 40, h: 88, s: 40 } : { l: 96, t: 250, w: 888, ey: 40, h: 96, s: 44 }) : '', first);
-    var vis = scr.lay.querySelector('.vis'); if (vis) { stopIn(vis); vis.innerHTML = ''; vis.appendChild(host); }
+    var vis = scr.lay.querySelector('.vis'); if (vis) { stopIn(vis); vis.innerHTML = ''; vis.appendChild(host); artStart(host, first ? GOTA_T * 0.55 : 0); }
   }
   function fvQR(scr) {
     var card = qrCard(D.qr.root, 330, 'Código QR a la app', 'Escanea y prueba la app', 'e-cycle-tau.vercel.app', 'left:72px;top:1460px;width:936px;height:400px;padding:35px;border-radius:52px;z-index:4');
     scr.stg.appendChild(card); scr.qr = card.qr; scr.qrCard = card;
-    if (scr.m < DEMO) card.style.display = 'none'; else setTimeout(function () { assemble(scr, card.qr); }, 500);
+    if (scr.m < DEMO) card.style.display = 'none'; else setTimeout(function () { reveal(scr, card.qr, null); }, 500);
   }
   function phoneTick() {
     screens.forEach(function (s) {
@@ -430,10 +510,10 @@
     lp.st = mo.st === 'educando' ? 'reposo' : mo.st; lp.dim = 1; lp.energy = 1; lp.fade = 'none'; lp.setMask(null); lp.maskDim = 0.38;
     var host = document.createElement('div'), cap = ''; host.className = 'vin';
     var small = { l: 96, b: 80, w: 1000, ey: 28, h: 64, s: 32 };
-    if (f.k === 'reposo') { lp.dim = 1; lp.energy = 1; }
+    if (f.k === 'reposo') { lp.dim = 1; lp.energy = 1; if (f.st) lp.st = f.st; }
     else if (f.ch) {
       lp.dim = 0.55; lp.energy = 0.7;
-      var CH = { cajon: chCajon, canal: chCanal, metas: chMetas, actores: chActores, bench: chBench }[f.ch];
+      var CH = { cajon: chCajon, canal: chCanal, metas: chMetas, actores: chActores, bench: chBench, linea: chLinea, pasos: chPasos }[f.ch];
       host.innerHTML = '<div class="fch" style="left:' + (f.x || 96) + 'px;top:' + (f.y || 300) + 'px">' + CH() + '</div>';
       cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
     }
@@ -461,7 +541,7 @@
       cap = txt(f.t, { l: 1640, b: 110, w: 250, ey: 22, h: 44, s: 24 });
     }
     swap(lay.querySelector('.txt'), cap, first);
-    var vis = lay.querySelector('.vis'); stopIn(vis); vis.innerHTML = ''; vis.appendChild(host);
+    var vis = lay.querySelector('.vis'); stopIn(vis); vis.innerHTML = ''; vis.appendChild(host); artStart(host, first ? GOTA_T * 0.55 : 0);
   }
 
   var RENDER = { deck: [deckBuild, deckMoment], fv: [fvBuild, fvMoment], fh: [fhBuild, fhMoment] };
@@ -542,7 +622,7 @@
       $('prev').onclick = function () { present(cur - 1); }; $('next').onclick = function () { present(cur + 1); };
       $('hud').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.mo') : null; if (b) present(+b.getAttribute('data-i')); });
       if ($('var')) $('var').onclick = function () { screens.forEach(function (s) { if (s.kind === 'fh') { s.v = s.v % 3 + 1; $('vn').textContent = s.v; if (secOf(cur) === 0) fhMoment(s, cur, false); } }); };
-      if ($('reqr')) $('reqr').onclick = function () { screens.forEach(function (s) { if (s.qr && s.qrCard.style.display !== 'none') assemble(s, s.qr); }); };
+      if ($('reqr')) $('reqr').onclick = function () { screens.forEach(function (s) { if (s.qr && s.qrCard.style.display !== 'none') reveal(s, s.qr, null); }); };
       if ($('key')) $('key').onclick = function () { var k = prompt('Clave del presentador (6 dígitos)'); if (k) { clave = k.trim(); try { localStorage.setItem('ecDefClave', clave); } catch (e) { } fijar(cur); } };
       document.addEventListener('keydown', function (e) {
         if (/^(ArrowRight|PageDown| |Enter)$/.test(e.key) && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); present(cur + 1); }

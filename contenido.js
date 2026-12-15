@@ -21,17 +21,17 @@ window.EC_MOMENTOS = [
   { n: 'Por qué es un problema', st: 'reposo',
     d: ['POR QUÉ IMPORTA', 'Mayo de 2028', 'Desde ahí el DS 22 exige metas: 3 % el primer año y 45 % al décimo.'],
     fa: ['DESDE 2028', 'Alguien tendrá que demostrarlo.', ''],
-    fv: { num: '2028', t: ['DS 22', 'Desde mayo de 2028, metas.', 'De 3 % el primer año a 45 % al décimo.'] },
-    fb: { k: 'dato', ch: 'metas', num: '2028', x: 96, y: 290, t: ['DS 22', 'De 3 % a 45 % en diez años.', ''] } },
+    fv: { num: '94%', t: ['LA INFORMACIÓN', 'Casi nadie sabe qué hacer.', 'Poco o nada informado sobre la Ley REP (IPP UNAB, 2024).'] },
+    fb: { k: 'dato', ch: 'linea', x: 210, y: 380, t: ['LA FECHA', 'La ley ya tiene calendario.', ''] } },
   { n: 'El momento eureka', st: 'clasificando',
     d: ['EL GIRO', '¿Quién necesita saber dónde termina?', 'Lo que investigamos nos llevó del ciudadano al sistema.'],
     fa: ['', '¿Quién necesita saber dónde termina?', ''],
-    fv: { num: '5,5%', t: ['EL CANAL DEL HOGAR', 'Casi vacío.', 'Lo recolectado en 2017 por entrega directa y puntos verdes.'] },
+    fv: { ch: 'contenedor', t: ['EL TERRENO', 'Lo que vimos.', ''] },
     fb: { k: 'mapa', ch: 'actores', x: 300, y: 210, t: ['MAPA DE ACTORES', '¿Quién necesita el dato?', ''] } },
   { n: 'Qué hacemos y cómo', st: 'clasificando',
     d: ['CÓMO', '', 'Test con usuarios en Maze: 91,7 % completó la tarea.'],
     fa: ['', 'Clasificar. Trazar. Educar.', ''],
-    fv: { ch: 'principios', t: ['LA IDEA', 'Clasificar. Trazar. Educar.', ''] },
+    fv: { num: '11', t: ['EL PROTOTIPO', 'Puntos reales en el mapa.', 'En cinco comunas del sur de la Región Metropolitana.'] },
     fb: { k: 'bench', ch: 'bench', x: 560, y: 250, t: ['BENCHMARK', 'Nadie une al hogar con el dato.', ''], o: { l: 96, t: 300, w: 420, ey: 28, h: 64, s: 30 } } },
   { n: 'La demo', st: 'trazando',
     d: ['DEMO', 'Saquen el celular.', 'Escaneen el código y entreguen un aparato. Lo verán aparecer en la pantalla.'],
@@ -40,7 +40,7 @@ window.EC_MOMENTOS = [
   { n: 'El otro lado', st: 'reposo',
     d: ['EL OTRO LADO', 'Gestión y Conductor', 'Diseñados en Figma, todavía sin código. Son la proyección para el operador.'],
     fa: ['PROYECCIÓN', 'Del cajón al operador.', ''],
-    fb: { k: 'gestion', t: ['PROYECCIÓN', 'Gestión y Conductor', 'Diseños existentes, no funcionales'] } },
+    fb: { k: 'dato', ch: 'pasos', x: 110, y: 380, t: ['EL RECORRIDO', 'Lo que existe y lo que falta.', ''] } },
   { n: 'Cuánto y cuándo', st: 'reposo',
     d: ['LA PROPUESTA', 'Un piloto de 6 meses', '≈ $7 M de inversión. Se sostiene con 10 UF al mes.'],
     fa: ['PILOTO', '6 meses.', '≈ $7 M · 10 UF al mes'],
@@ -48,7 +48,7 @@ window.EC_MOMENTOS = [
   { n: 'El cierre', st: 'reposo',
     d: ['', '', ''],
     fa: ['', 'Que cada aparato tenga un camino.', ''],
-    fb: { k: 'logo' } }
+    fb: { k: 'reposo', st: 'trazando' } }
 ];
 /* Supuestos de la propuesta (finanzas/propuesta-cifras-14-12.md, aprobadas el 14-12). Precio sin validar con clientes. */
 window.EC_FINANZAS = {
