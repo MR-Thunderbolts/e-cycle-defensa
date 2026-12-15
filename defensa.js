@@ -52,29 +52,52 @@
   };
   Screen.prototype.skip = function () { return this.kind === 'fv' ? [72, 1460, 936, 400] : null; };
 
-  /* Transición entre secciones: una onda de celdas cruza en diagonal y deja lo nuevo detrás de ella. */
+  /* Ruido líquido (fbm con deformación de dominio): el frente de la gota nunca es un círculo. */
+  function hs(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function sm(t) { return t * t * (3 - 2 * t); }
+  function vn(x, y) { var i = Math.floor(x), j = Math.floor(y), fx = sm(x - i), fy = sm(y - j), a = hs(i, j), b = hs(i + 1, j), c = hs(i, j + 1), d = hs(i + 1, j + 1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
+  function fbm(x, y) { return vn(x, y) * 0.57 + vn(x * 2.03 + 5.1, y * 2.03 - 1.7) * 0.29 + vn(x * 4.01 - 3.3, y * 4.01 + 2.9) * 0.14; }
+  function flow(x, y, t) { var wx = fbm(x + t * 0.07, y - t * 0.05), wy = fbm(x + 5.2 - t * 0.04, y + 1.3 + t * 0.06); return fbm(x + 1.7 * wx + t * 0.05, y + 1.7 * wy - t * 0.03); }
+
+  /* Transición entre secciones · Gota: una gota cae y se abre como tinta, cubre lo viejo celda a celda,
+     cambia la sección y se escurre en el mismo orden dejando lo nuevo. Dos gotitas se adelantan y se funden. */
+  var GOTA_T = 2.6, gseed = 0;
   function wave(scr, build) {
-    var old = scr.lay, nu = document.createElement('div'); nu.className = 'lay'; build(nu);
+    if (scr.wOld && scr.wOld.parentNode) { scr.wOld.parentNode.removeChild(scr.wOld); stopIn(scr.wOld); }
+    if (scr.lay) scr.lay.style.visibility = '';
+    var old = scr.lay, nu = document.createElement('div'); nu.className = 'lay'; build(nu); scr.wOld = old;
     if (RED || scr.sec < 0) { old.parentNode.removeChild(old); scr.stg.insertBefore(nu, scr.stg.firstChild); scr.lay = nu; return; }
     var cv = scr.wv, W = scr.N[0], H = scr.N[1], dpr = scr.lp.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
     cv.width = (W * scr.scale * dpr) | 0; cv.height = (H * scr.scale * dpr) | 0;
     var x = cv.getContext('2d'), cols = scr.lp.cols, c = cv.width / cols, rows = Math.ceil(cv.height / c), sk = scr.skip(), k2 = cv.width / W;
-    nu.style.clipPath = 'polygon(0 0,0 0,0 0,0 0)'; scr.stg.insertBefore(nu, scr.stg.firstChild); scr.lay = nu;
-    var t0 = performance.now();
+    var a = cv.width / cv.height, seed = (gseed += 3.7), ox = 0.3 + 0.4 * hs(seed, 1), oy = 0.35 + 0.3 * hs(seed, 2);
+    var D = new Float32Array(cols * rows), mx = 0;
+    for (var r0 = 0; r0 < rows; r0++) for (var q0 = 0; q0 < cols; q0++) {
+      var u = (q0 + 0.5) / cols, v = (r0 + 0.5) / rows;
+      var d = Math.sqrt((u - ox) * (u - ox) * a * a + (v - oy) * (v - oy));
+      var s1 = Math.sqrt((u - ox - 0.28) * (u - ox - 0.28) * a * a + (v - oy + 0.22) * (v - oy + 0.22)), s2 = Math.sqrt((u - ox + 0.22) * (u - ox + 0.22) * a * a + (v - oy - 0.25) * (v - oy - 0.25));
+      d = Math.min(d, 0.12 + s1 * 1.2, 0.2 + s2 * 1.25) + (flow(u * 2.6 + seed, v * 2.6, seed) - 0.5) * 0.42;
+      D[r0 * cols + q0] = d; if (d > mx) mx = d;
+    }
+    for (var i0 = 0; i0 < D.length; i0++) D[i0] = Math.max(0, D[i0] / mx);
+    scr.stg.insertBefore(nu, scr.stg.firstChild); nu.style.visibility = 'hidden';
+    var t0 = performance.now(), swapped = false;
     function f(now) {
-      var p = -0.15 + ((now - t0) / 1000 / WAVE_T) * 1.45, u0 = p / 0.65, u1 = (p - 0.35) / 0.65;
-      nu.style.clipPath = 'polygon(-10px -10px,' + u0 * W + 'px -10px,' + u1 * W + 'px ' + (H + 10) + 'px,-10px ' + (H + 10) + 'px)';
-      old.style.clipPath = 'polygon(' + u0 * W + 'px -10px,' + (W + 10) + 'px -10px,' + (W + 10) + 'px ' + (H + 10) + 'px,' + u1 * W + 'px ' + (H + 10) + 'px)';
+      var t = (now - t0) / 1000, p = t / GOTA_T, ph = p < 0.5 ? p * 2 : (p - 0.5) * 2;
+      if (!swapped && p >= 0.5) { swapped = true; nu.style.visibility = ''; scr.lay = nu; if (old.parentNode) old.parentNode.removeChild(old); stopIn(old); }
       x.clearRect(0, 0, cv.width, cv.height);
       for (var r = 0; r < rows; r++) for (var q = 0; q < cols; q++) {
         var cx = q * c + c / 2, cy = r * c + c / 2;
         if (sk && cx > sk[0] * k2 && cx < (sk[0] + sk[2]) * k2 && cy > sk[1] * k2 && cy < (sk[1] + sk[3]) * k2) continue;
-        var d = (q + 0.5) / cols * 0.65 + (cy / cv.height) * 0.35, ph = (p - d) / 0.09, k = Math.exp(-ph * ph);
-        if (k < 0.04) continue;
-        var s = c * 0.94 * k; x.fillStyle = col(2.2 + 2.8 * k); cell(x, cx - s / 2, cy - s / 2, s, s * 0.22);
+        var dd = D[r * cols + q], s0 = (ph * 1.5 - dd * 0.9) / 0.6;
+        var cov = p < 0.5 ? Math.min(1, Math.max(0, s0)) : 1 - Math.min(1, Math.max(0, s0));
+        if (cov <= 0.02) continue;
+        var e = sm(cov), lvl = 1.7 + 0.6 * e + 2.4 * Math.sin(Math.PI * Math.min(1, e * 1.15)) + 1.1 * (vn(q * 0.45 + t * 0.8, r * 0.45 - t * 0.5) - 0.5);
+        x.fillStyle = 'rgba(18,18,18,' + Math.min(1, e * 1.15).toFixed(3) + ')'; x.fillRect(q * c, r * c, c + 0.5, c + 0.5);
+        var s = c * 0.92 * e; x.fillStyle = col(lvl); cell(x, cx - s / 2, cy - s / 2, s, s * 0.22);
       }
-      if (p < 1.2) requestAnimationFrame(f);
-      else { x.clearRect(0, 0, cv.width, cv.height); if (old.parentNode) old.parentNode.removeChild(old); nu.style.clipPath = ''; stopIn(old); }
+      if (p < 1) requestAnimationFrame(f);
+      else { x.clearRect(0, 0, cv.width, cv.height); if (!swapped) { nu.style.visibility = ''; scr.lay = nu; if (old.parentNode) old.parentNode.removeChild(old); stopIn(old); } }
     }
     requestAnimationFrame(f);
   }
