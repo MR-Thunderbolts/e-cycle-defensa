@@ -7,7 +7,7 @@
   var SB = 'https://iuywmhzzqmbwpynvtmha.supabase.co', KEY = 'sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL';
   var qs = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (kv) { var p = kv.split('='); qs[decodeURIComponent(p[0])] = p.length > 1 ? decodeURIComponent(p[1]) : ''; } });
   var VIEW = qs.p || window.EC_DEFAULT_VIEW || 'menu', LOCAL = 'local' in qs || location.protocol === 'file:' || /claude|anthropic|usercontent/.test(location.hostname);
-  var RED = window.EC_RED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var RED = window.EC_RED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.q === 'quieto';
   var WAVE_T = 1.7;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -67,7 +67,7 @@
     if (scr.lay) scr.lay.style.visibility = '';
     var old = scr.lay, nu = document.createElement('div'); nu.className = 'lay'; build(nu); scr.wOld = old;
     if (RED || scr.sec < 0) { old.parentNode.removeChild(old); scr.stg.insertBefore(nu, scr.stg.firstChild); scr.lay = nu; if (scr.onGota) { var h = scr.onGota; scr.onGota = null; h(null); } return; }
-    var cv = scr.wv, W = scr.N[0], H = scr.N[1], dpr = scr.lp.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    var cv = scr.wv, W = scr.N[0], H = scr.N[1], dpr = scr.lp.lite ? 1 : Math.min(scr.lp.dprMax, window.devicePixelRatio || 1);
     cv.width = (W * scr.scale * dpr) | 0; cv.height = (H * scr.scale * dpr) | 0;
     var x = cv.getContext('2d'), cols = scr.lp.cols, c = cv.width / cols, rows = Math.ceil(cv.height / c), sk = scr.skip(), k2 = cv.width / W;
     var a = cv.width / cv.height, seed = (gseed += 3.7), ox = 0.3 + 0.4 * hs(seed, 1), oy = 0.35 + 0.3 * hs(seed, 2);
@@ -606,19 +606,54 @@
   }
 
   /* ---------- bucle ---------- */
-  var last = performance.now(), T0 = last, slow = 0, frames = 0, lite = 'lite' in qs;
+  /* Niveles de calidad (para la Flip 2: Tizen 5, Chromium 63-69, Cortex-A72, panel 4K).
+     ?q=alto|medio|bajo|quieto fija el nivel; sin ?q (o ?q=auto) parte en alto y baja solo si los cuadros no alcanzan.
+     ?lite equivale a ?q=bajo. ?diag muestra nivel, cuadros/s y pantalla; tocar el recuadro baja un nivel (ciclo).
+     alto: celdas redondeadas a dpr hasta 2, sin tope · medio: dpr 1, tope 30 cps · bajo: celdas cuadradas, dpr 1, tope 20 cps
+     quieto: sin transiciones ni QR armado, el fondo se repinta 2 veces por segundo (casi fijo). */
+  var QN = ['alto', 'medio', 'bajo', 'quieto'], QCAP = [0, 33, 50, 500], QDPR = [2, 1, 1, 1];
+  var qFix = qs.q && qs.q !== 'auto' ? QN.indexOf(qs.q) : -1; if ('lite' in qs && qFix < 0) qFix = 2;
+  var qLvl = qFix >= 0 ? qFix : 0, AUTO = qFix < 0;
+  if (AUTO) { try { var sq = +sessionStorage.getItem('ecQ'); if (sq > 0 && sq < 4) qLvl = sq; } catch (e) { } } // al recargar, parte donde quedó
+  if (qLvl === 3) RED = window.EC_RED = true;
+  var last = performance.now(), T0 = last, lastDraw = 0, wN = 0, wT = last, lowN = 0, qAt = last, fpsNow = 0, diag = 'diag' in qs;
+  function setQ(n) {
+    n = Math.max(0, Math.min(3, n)); qLvl = n; qAt = performance.now(); lowN = 0;
+    RED = window.EC_RED = n === 3 || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function ap(lp) { lp.lite = n >= 2; lp.dprMax = QDPR[n]; }
+    screens.forEach(function (s) { ap(s.lp); s.fit(); }); minis.forEach(function (m) { ap(m.lp); m.w = 0; });
+    try { sessionStorage.setItem('ecQ', n); } catch (e) { }
+    diagShow();
+  }
+  function diagShow() {
+    var d = $('qdiag'); if (!diag) return;
+    if (!d) { d = document.createElement('div'); d.id = 'qdiag'; d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.75);color:#1DE9B6;font:14px/1.3 monospace;padding:6px 10px;border-radius:8px;cursor:pointer';
+      d.onclick = function () { AUTO = false; setQ((qLvl + 1) % 4); }; document.body.appendChild(d); }
+    d.textContent = 'calidad ' + QN[qLvl] + (AUTO ? ' (auto)' : '') + ' · ' + fpsNow + ' cps · ' + window.innerWidth + '×' + window.innerHeight + ' dpr ' + (window.devicePixelRatio || 1);
+  }
   function loop(now) {
-    var dt = Math.min(0.1, (now - last) / 1000); last = now; var t = (now - T0) / 1000;
-    if (!lite && t > 1 && t < 6) { frames++; if (dt > 0.045) slow++; if (frames > 90 && slow / frames > 0.5) setLite(); }
-    screens.forEach(function (s, i) { s.lp.frame(t + i * 3, dt); });
-    minis.forEach(function (mi) {
-      var w = mi.cv.clientWidth; if (!w) return;
-      if (mi.w !== w) { mi.w = w; mi.lp.size(w, mi.cv.clientHeight); }
-      mi.lp.frame(t, dt);
-    });
+    var t = (now - T0) / 1000;
+    // Medición: cuadros reales del navegador en ventanas de 2 s. Dos ventanas seguidas bajo el umbral → baja un nivel.
+    wN++;
+    if (now - wT >= 2000) {
+      fpsNow = Math.round(wN * 1000 / (now - wT)); wN = 0; wT = now; diagShow();
+      if (AUTO && !document.hidden && t > 1.5 && now - qAt > 3000 && qLvl < 3) {
+        var need = [40, 24, 12][qLvl];
+        if (fpsNow < need) { if (++lowN >= 2) setQ(qLvl + 1); } else lowN = 0;
+      }
+    }
+    if (now - lastDraw >= QCAP[qLvl]) {
+      var dt = Math.min(qLvl === 3 ? 0.6 : 0.1, (now - last) / 1000); last = now; lastDraw = now;
+      screens.forEach(function (s, i) { s.lp.frame(t + i * 3, dt); });
+      minis.forEach(function (mi) {
+        var w = mi.cv.clientWidth; if (!w) return;
+        if (mi.w !== w) { mi.w = w; mi.lp.lite = qLvl >= 2; mi.lp.dprMax = QDPR[qLvl]; mi.lp.size(w, mi.cv.clientHeight); }
+        mi.lp.frame(t, dt);
+      });
+    }
     requestAnimationFrame(loop);
   }
-  function setLite() { lite = true; screens.forEach(function (s) { s.lp.lite = true; s.fit(); }); minis.forEach(function (m) { m.lp.lite = true; m.w = 0; }); }
+  function setLite() { AUTO = false; setQ(2); }
 
   /* ---------- arranque por vista ---------- */
   function start() {
@@ -627,7 +662,7 @@
     var root = $('app'), kinds = VIEW === 'sala' ? ['deck', 'fv', 'fh'] : [VIEW];
     if (!KIND[kinds[0]] && VIEW !== 'sala') { VIEW = 'deck'; kinds = ['deck']; }
     root.innerHTML = kinds.map(function (k) { return '<div class="scr s-' + k + '"><div class="lab">' + ({ deck: 'Proyector', fv: 'Flip vertical · QR', fh: 'Flip horizontal · branding' })[k] + '</div><div class="host" id="h-' + k + '"></div></div>'; }).join('');
-    kinds.forEach(function (k) { var s = new Screen($('h-' + k), k); if (lite) s.lp.lite = true; });
+    kinds.forEach(function (k) { var s = new Screen($('h-' + k), k); s.lp.lite = qLvl >= 2; s.lp.dprMax = QDPR[qLvl]; });
     function fitAll() { screens.forEach(function (s) { s.fit(); }); }
     window.addEventListener('resize', fitAll); fitAll();
     screens.forEach(function (s) { show(s, 0); if (s.kind === 'fv') fvQR(s); });
@@ -652,7 +687,7 @@
     } else if (!LOCAL) { follow(); setInterval(follow, 1000); setInterval(offlineLoop, 1000); }
     goAll(cur);
     if (!RED) setInterval(phoneTick, 3200);
-    requestAnimationFrame(loop);
+    diagShow(); requestAnimationFrame(loop);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.ECDEF = { go: present, screens: screens };

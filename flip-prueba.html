@@ -38,7 +38,7 @@ a{color:#1DE9B6}
 <div class="wrap">
  <div>
   <h1>Prueba de la Flip · e-cycle</h1>
-  <p class="sub">Para el ensayo del 15-12. Saca una foto a esta pantalla después de 1 minuto.</p>
+  <p class="sub">Para la prueba del 16-12. Saca una foto a esta pantalla después de 1 minuto.</p>
  </div>
  <div class="card big">
   <div><b id="kFps">…</b><span>cuadros/seg. del Liquid Pixel</span></div>
@@ -78,6 +78,18 @@ a{color:#1DE9B6}
    </div>
   </div>
  </div>
+ <div class="card">
+  <h2>Niveles de calidad de las pantallas</h2>
+  <p class="sub">Abre cada uno 1 minuto. Abajo a la izquierda se ve el nivel y los cuadros/s; tócalo para bajar de nivel. Usa el más alto que se vea fluido (20 cps o más).</p>
+  <div class="links">
+   <a href="/?p=fh&diag">Flip horizontal · automático (parte en alto y baja solo)</a>
+   <a href="/?p=fh&diag&q=medio">Flip horizontal · medio</a>
+   <a href="/?p=fh&diag&q=bajo">Flip horizontal · bajo</a>
+   <a href="/?p=fh&diag&q=quieto">Flip horizontal · quieto (sin animación)</a>
+   <a href="/?p=fv&diag">Flip vertical · automático</a>
+   </div>
+  </div>
+ </div>
  <div class="card"><p class="mono" id="ua"></p></div>
 </div>
 <script>
@@ -109,6 +121,9 @@ var T=[
  ['CSS 100dvh',css('height','100dvh')],
  ['CSS inset',css('inset','0')],
  ['CSS grid',css('display','grid')],
+ ['WebGL 1',(function(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'));}catch(e){return false;}})()],
+ ['WebGL 2',(function(){try{return !!document.createElement('canvas').getContext('webgl2');}catch(e){return false;}})()],
+ ['Chromium 69 o superior (si no: usar ?q=medio o bajo)',(function(){var m=/Chrome\/(\d+)/.exec(navigator.userAgent);return !!m&&+m[1]>=69;})()],
  ['Pantalla completa',!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)]
 ];
 var ok=0,h='';
