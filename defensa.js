@@ -106,7 +106,11 @@
     minis = minis.filter(function (m) { return !el.contains(m.cv); });
   }
 
-  /* ---------- QR on-brand: módulos como celdas, ojos redondeados, isotipo al centro (corrección H) ---------- */
+  /* ---------- QR on-brand: módulos claros sobre la superficie oscura, armados con las celdas del Liquid Pixel ----------
+     Código invertido (claro sobre oscuro): lo leen la cámara de iPhone y Google Lens. Con ?qrclaro vuelve a oscuro sobre claro. */
+  var QR_CLARO = /[?&]qrclaro/.test(location.search);
+  var QBG = QR_CLARO ? '#F5F4EB' : '#121212', QHOLE = QR_CLARO ? '#F5F4EB' : '#121212';
+  function qcol(l) { return QR_CLARO ? (l > 4.6 ? '#004D40' : '#0d2621') : col(l); }
   function qrCanvas(m, S, label) {
     var n = m.length, q = 2, N = n + q * 2, ms = S / N, cv = document.createElement('canvas'), dpr = 2;
     cv.width = S * dpr; cv.height = S * dpr; cv.style.width = S + 'px'; cv.style.height = S + 'px';
@@ -116,53 +120,80 @@
     function eye(r, c) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
     function inHole(r, c) { return Math.abs(r - c0) <= hole && Math.abs(c - c0) <= hole; }
     cv.mods = []; for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c] === '1' && !eye(r, c) && !inHole(r, c)) cv.mods.push([r, c]);
+    cv.t = 0; cv.eyeK = 1;
+    /** Nivel de cada módulo: brillo alto siempre (para que se lea), con un flujo lento que lo recorre. */
+    function lvl(r, c, t) { return 4.35 + 0.65 * flow(c * 0.13, r * 0.13, t * 0.6); }
     cv.draw = function (upto) {
-      x.fillStyle = '#F5F4EB'; x.fillRect(0, 0, S, S);
-      x.fillStyle = '#121212';
+      var t = cv.t; x.clearRect(0, 0, S, S);
+      x.fillStyle = QBG; cell(x, 0, 0, S, ms * 1.4);
       var lim = upto == null ? cv.mods.length : upto;
-      for (var i = 0; i < lim; i++) { var p = cv.mods[i], s = ms * 0.86; cell(x, (p[1] + q) * ms + (ms - s) / 2, (p[0] + q) * ms + (ms - s) / 2, s, s * 0.3); }
-      [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (e) {
-        var X = (e[1] + q) * ms, Y = (e[0] + q) * ms;
-        x.fillStyle = '#121212'; cell(x, X, Y, 7 * ms, ms * 1.6);
-        x.fillStyle = '#F5F4EB'; cell(x, X + ms, Y + ms, 5 * ms, ms * 1.1);
-        x.fillStyle = '#004D40'; cell(x, X + 2 * ms, Y + 2 * ms, 3 * ms, ms * 0.8);
+      for (var i = 0; i < lim; i++) { var p = cv.mods[i], sz = ms * 0.92; x.fillStyle = qcol(lvl(p[0], p[1], t)); cell(x, (p[1] + q) * ms + (ms - sz) / 2, (p[0] + q) * ms + (ms - sz) / 2, sz, sz * 0.3); }
+      var ek = cv.eyeK;
+      [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (e, j) {
+        var X = (e[1] + q) * ms, Y = (e[0] + q) * ms, L = lvl(e[0] + 3, e[1] + 3, t + j);
+        x.globalAlpha = ek;
+        x.fillStyle = qcol(L); cell(x, X, Y, 7 * ms, ms * 0.9);
+        x.fillStyle = QBG; cell(x, X + ms, Y + ms, 5 * ms, ms * 0.6);
+        x.fillStyle = qcol(Math.min(5, L + 0.3)); cell(x, X + 2 * ms, Y + 2 * ms, 3 * ms, ms * 0.45);
+        x.globalAlpha = 1;
       });
       // isotipo de la marca al centro
       var iw = (hole * 2 + 1) * ms * 0.78, sc = iw / 49.5057, ox = (c0 + q + 0.5) * ms - iw / 2, oy = (c0 + q + 0.5) * ms - 47.8554 * sc / 2;
-      x.save(); x.translate(ox, oy); x.scale(sc, sc);
-      D.iso.forEach(function (d, i) { x.fillStyle = i === 0 ? '#004D40' : '#19B99A'; x.fill(new Path2D(d)); });
-      x.restore();
+      x.save(); x.globalAlpha = ek; x.translate(ox, oy); x.scale(sc, sc);
+      D.iso.forEach(function (d, i) { x.fillStyle = QR_CLARO ? (i === 0 ? '#004D40' : '#19B99A') : (i === 0 ? '#F5F4EB' : '#1DE9B6'); x.fill(new Path2D(d)); });
+      x.restore(); x.globalAlpha = 1;
     };
     cv.draw();
+    /* Respira: el color de los módulos fluye despacio (forma y posición fijas, así el código se sigue leyendo). */
+    if (!RED) {
+      var last = 0;
+      (function idle(now) {
+        if (!cv.isConnected && last) return;
+        if (!cv.busy && now - last > 66) { cv.t = now / 1000; cv.draw(); last = now; }
+        requestAnimationFrame(idle);
+      })(0);
+    }
     return cv;
   }
-  /** Las celdas del fondo viajan a su lugar y se vuelven los módulos del código. */
+  /** Las celdas del fondo se desprenden de la grilla y fluyen como gotas hasta su lugar en el código.
+      Llegan en un frente de ruido líquido (no en orden ni al azar) y se estiran en la dirección en que viajan. */
   function assemble(scr, cv) {
     if (RED || !cv.mods) return;
     var fly = document.createElement('canvas'); fly.className = 'fly'; fly.width = scr.N[0]; fly.height = scr.N[1];
     fly.style.width = scr.N[0] + 'px'; fly.style.height = scr.N[1] + 'px'; scr.stg.appendChild(fly);
     var fx = fly.getContext('2d'), sr = scr.stg.getBoundingClientRect(), wr = cv.getBoundingClientRect(), sc = sr.width / scr.N[0];
     var ox = (wr.left - sr.left) / sc, oy = (wr.top - sr.top) / sc, S = wr.width / sc;
-    var grid = scr.N[0] / scr.lp.cols, msz = S / (cv.qn + 4), list = [];
+    var grid = scr.N[0] / scr.lp.cols, msz = S / (cv.qn + 4), list = [], seed = Math.random() * 50;
+    var n = cv.qn, fo = [hash(seed) , hash(seed + 3)]; // origen del frente líquido dentro del código
     cv.mods.forEach(function (p, i) {
-      var ang = hash(i * 13 + 5) * 6.283, rad = (0.35 + 0.65 * Math.sqrt(hash(i * 31 + 9))) * Math.min(scr.N[0], scr.N[1]) * 0.55;
+      var u = p[1] / n, v = p[0] / n;
+      var ang = flow(u * 2.2 + seed, v * 2.2, 0) * 12.566 + hash(i * 13 + 5) * 1.2, rad = (0.3 + 0.7 * fbm(u * 3 + seed, v * 3 - seed)) * Math.min(scr.N[0], scr.N[1]) * 0.62;
       var gx = Math.round(Math.max(0, Math.min(scr.N[0] - grid, ox + S / 2 + Math.cos(ang) * rad)) / grid), gy = Math.round(Math.max(0, Math.min(scr.N[1] - grid, oy + S / 2 + Math.sin(ang) * rad)) / grid);
-      list.push({ p: p, tx: ox + (p[1] + 2) * msz, ty: oy + (p[0] + 2) * msz, sx: gx * grid + grid * 0.1, sy: gy * grid + grid * 0.1, d: 0.2 + hash(i * 7 + 1) * 0.9 });
+      var sx = gx * grid + grid * 0.1, sy = gy * grid + grid * 0.1, tx = ox + (p[1] + 2) * msz, ty = oy + (p[0] + 2) * msz;
+      // curva: un punto de control empujado por el flujo, para que el recorrido se doble como un líquido
+      var mx = (sx + tx) / 2, my = (sy + ty) / 2, dx = tx - sx, dy = ty - sy, L = Math.sqrt(dx * dx + dy * dy) || 1, bend = (flow(sx / 400 + seed, sy / 400, 1) - 0.5) * 1.6;
+      var d = Math.sqrt((u - fo[0]) * (u - fo[0]) + (v - fo[1]) * (v - fo[1]));
+      list.push({ p: p, sx: sx, sy: sy, tx: tx, ty: ty, cx: mx - dy / L * L * bend * 0.5, cy: my + dx / L * L * bend * 0.5, d: 0.15 + d * 1.1 + fbm(u * 4 + seed, v * 4) * 0.5 });
     });
     list.sort(function (a, b) { return a.d - b.d; }); cv.mods = list.map(function (l) { return l.p; });
-    var t0 = performance.now(), DUR = 1.4;
-    cv.draw(0);
+    var t0 = performance.now(), DUR = 1.6;
+    cv.busy = true; cv.eyeK = 0; cv.draw(0);
+    function bz(a, b, c, k) { var j = 1 - k; return j * j * a + 2 * j * k * b + k * k * c; }
     function f(now) {
       var t = (now - t0) / 1000, done = 0; fx.clearRect(0, 0, scr.N[0], scr.N[1]);
       for (var i = 0; i < list.length; i++) {
         var md = list[i], k = inout((t - md.d) / DUR);
         if (k >= 1) { done++; continue; }
-        var X = md.sx + (md.tx - md.sx) * k, Y = md.sy + (md.ty - md.sy) * k, s = grid * 0.8 + (msz - grid * 0.8) * k;
-        fx.fillStyle = k < 0.6 ? col(4.6) : 'rgb(' + ((29 - 11 * (k - 0.6) / 0.4) | 0) + ',' + ((233 - 215 * (k - 0.6) / 0.4) | 0) + ',' + ((182 - 164 * (k - 0.6) / 0.4) | 0) + ')';
-        cell(fx, X, Y, s, s * 0.22);
+        if (k <= 0) { fx.fillStyle = col(4.2); cell(fx, md.sx, md.sy, grid * 0.8, grid * 0.18); continue; }
+        var X = bz(md.sx, md.cx, md.tx, k), Y = bz(md.sy, md.cy, md.ty, k), k2 = Math.min(1, k + 0.04);
+        var vx = bz(md.sx, md.cx, md.tx, k2) - X, vy = bz(md.sy, md.cy, md.ty, k2) - Y, sp = Math.sqrt(vx * vx + vy * vy);
+        var s = grid * 0.8 + (msz * 0.86 - grid * 0.8) * k, st = 1 + Math.min(0.7, sp / (s * 1.5)) * (1 - k); // se estira al viajar
+        fx.save(); fx.translate(X + s / 2, Y + s / 2); fx.rotate(Math.atan2(vy, vx)); fx.scale(st, 1 / Math.sqrt(st));
+        fx.fillStyle = col(4.2 + 0.8 * k); cell(fx, -s / 2, -s / 2, s, s * 0.32); fx.restore();
       }
+      cv.t = now / 1000; cv.eyeK = Math.max(0, Math.min(1, (t - 0.6) / 1.2));
       cv.draw(done);
-      if (done < list.length) requestAnimationFrame(f); else { fly.parentNode.removeChild(fly); cv.draw(); }
+      if (done < list.length) requestAnimationFrame(f); else { fly.parentNode.removeChild(fly); cv.busy = false; cv.eyeK = 1; cv.draw(); }
     }
     requestAnimationFrame(f);
   }
