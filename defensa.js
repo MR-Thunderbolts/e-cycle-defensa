@@ -364,7 +364,7 @@
       gline(put, [[3, y], [41, y]], 0, 1.5);
       P.forEach(function (p, i) { var big = i === 3, k = big ? 1 : 0; for (var a = -k; a <= 1; a++) for (var b = -k; b <= 1; b++) put(p[0] + b - (big ? 0 : 0.5), y + a - (big ? 0 : 0.5), big ? 1 : 0.85); });
     });
-    P.forEach(function (p, i) { h += chip(g, p[0], y - 3.2, '<b>' + p[1] + '</b>', { c: 'ctr' + (i === 3 ? ' hi' : ''), d: 0.8 + i * 0.25 }) + chip(g, p[0], y + 3.2, p[2], { c: 'ctr', d: 0.95 + i * 0.25 }); });
+    P.forEach(function (p, i) { h += chip(g, p[0], y - 3.2, '<b>' + p[1] + '</b>', { c: 'gc' + (i === 3 ? ' hi' : ''), d: 0.8 + i * 0.25 }) + chip(g, p[0], y + 3.2, p[2], { c: 'gc', d: 0.95 + i * 0.25 }); });
     return h + chip(g, 3, 19.5, 'Fuentes: Diario Oficial (DS 22/2025) y Oyarzún (2026). e-cycle no participó en el piloto.', { c: 'src', d: 1.9 });
   }
   function gActores(scr) { // el mapa de actores de la Memoria (Fig. 2.2): anillos de proximidad y sectores
@@ -384,10 +384,10 @@
       N.forEach(function (n) { if (n[1] === 0) { var p = P(R[0], n[2]); gline(put, [[cx - 0.5, cy - 0.5], [p[0] - 0.5, p[1] - 0.5]], 0.5, 0.4); } });
       N.forEach(function (n) { var p = P(R[n[1]], n[2]); put(p[0] - 0.5, p[1] - 0.5, LV2[n[3]]); });
     });
-    h += chip(g, cx, cy, 'Aparato<br>en desuso', { c: 'ctr core', d: 0.6 });
+    h += chip(g, cx, cy, 'Aparato<br>en desuso', { c: 'gc core', d: 0.6 });
     N.forEach(function (n, i) { var p = P(R[n[1]], n[2]), left = n[2] > 95 && n[2] < 265; h += chip(g, p[0] + (left ? -0.7 : 0.7), p[1], dot(CL[n[3]]) + n[0], { c: (left ? 'rm' : 'lm') + (n[3] === 'proj' ? ' proj' : '') + (n[3] === 'ok' ? ' ok' : ''), d: 0.9 + n[1] * 0.3 + i * 0.03 }); });
-    ['DIRECTO', 'CADENA', 'SISTEMA'].forEach(function (t, k) { h += chip(g, cx, cy - R[k] + 0.9, t, { c: 'ctr ey', d: 0.7 + k * 0.2 }); });
-    h += chip(g, 15.5, 5.6, 'CIUDADANÍA Y COMERCIO', { c: 'ey', d: 1.2 }) + chip(g, 43.4, 4.2, 'OPERACIÓN Y VALORIZACIÓN', { c: 'rm ey', d: 1.2 }) + chip(g, cx, 24.3, 'ESTADO Y SISTEMA DE GESTIÓN', { c: 'ctr ey', d: 1.2 });
+    ['DIRECTO', 'CADENA', 'SISTEMA'].forEach(function (t, k) { h += chip(g, cx, cy - R[k] + 0.9, t, { c: 'gc ey', d: 0.7 + k * 0.2 }); });
+    h += chip(g, 15.5, 5.6, 'CIUDADANÍA Y COMERCIO', { c: 'ey', d: 1.2 }) + chip(g, 43.4, 4.2, 'OPERACIÓN Y VALORIZACIÓN', { c: 'rm ey', d: 1.2 }) + chip(g, cx, 24.3, 'ESTADO Y SISTEMA DE GESTIÓN', { c: 'gc ey', d: 1.2 });
     h += chip(g, 2.2, 15.5, dot('#1DE9B6') + 'Contacto aplicado<br>' + dot('#F29B38') + 'Contactado, sin respuesta<br>' + dot('#8E9492') + 'Referencia<br><i class="d dsh"></i>Proyección', { c: 'leg', d: 1.6 });
     return h + chip(g, 2.2, 21.4, 'e-cycle opera en el anillo directo, entre el hogar y el operador.<br>Sin contacto con Pañiwe ni TRAEE. Memoria, Fig. 2.2.', { c: 'src', d: 1.8 });
   }
@@ -409,7 +409,7 @@
       gline(put, [[xs[0], y], [xs[6], y]], 0, 1.2);
       xs.forEach(function (x, i) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (i < 2 || (a + b + 2) % 2 === 0) put(x + b, y + a, i < 2 ? 1 : 0.55); });
     });
-    xs.forEach(function (x, i) { h += chip(g, x + 0.5, y + 3.4, '<b>' + (i + 1) + '. ' + S[i] + '</b><small class="' + (i < 2 ? 'ok' : 'sim') + '">' + (i < 2 ? 'existe hoy' : 'simulado') + '</small>', { c: 'ctr sm', s: 'top:' + Math.round((y + 2.4) * g.cs) + 'px;-webkit-transform:translateX(-50%);transform:translateX(-50%)', d: 0.9 + i * 0.18 }); });
+    xs.forEach(function (x, i) { h += chip(g, x + 0.5, y + 3.4, '<b>' + (i + 1) + '. ' + S[i] + '</b><small class="' + (i < 2 ? 'ok' : 'sim') + '">' + (i < 2 ? 'existe hoy' : 'simulado') + '</small>', { c: 'gc sm', s: 'top:' + Math.round((y + 2.4) * g.cs) + 'px;-webkit-transform:translateX(-50%);transform:translateX(-50%)', d: 0.9 + i * 0.18 }); });
     return h + chip(g, 3, 18.5, 'Backend de prueba: los pasos 1 y 2 quedan registrados; del 3 al 7 los haría el operador (proyección).', { c: 'src', d: 2.2 });
   }
   function gDiamante(scr) { // Doble Diamante armado con la grilla (deck, momento del giro)
@@ -420,8 +420,8 @@
         if (u <= 1.02) { var half = k * 2 + (q + 0.5 >= cx ? 1 : 0); put(q, y, u > 0.84 ? Math.min(1, F[half][2] + 0.2) : F[half][2] * 0.7); }
       });
     });
-    F.forEach(function (f, i) { var cx = cxs[i >> 1] + (i % 2 ? 0.45 : -0.45) * hw; h += chip(g, cx, cy, '<b>' + f[0] + '</b><small>' + f[1] + '</small>', { c: 'ctr sm', d: 0.9 + i * 0.25 }); });
-    return h + chip(g, 20, cy, 'DOBLE DIAMANTE', { c: 'ctr ey hi', d: 0.6 });
+    F.forEach(function (f, i) { var cx = cxs[i >> 1] + (i % 2 ? 0.45 : -0.45) * hw; h += chip(g, cx, cy, '<b>' + f[0] + '</b><small>' + f[1] + '</small>', { c: 'gc sm', d: 0.9 + i * 0.25 }); });
+    return h + chip(g, 20, cy - 2.6, 'DOBLE DIAMANTE', { c: 'gc ey hi', d: 0.6 });
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
   var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
