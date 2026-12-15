@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba Flip · e-cycle</title>
+<style>
+html,body{margin:0;padding:0;background:#121212;color:#f3f3ee;font-family:"Plus Jakarta Sans",Arial,Helvetica,sans-serif}
+body{min-height:100vh}
+*{box-sizing:border-box}
+.wrap{display:grid;grid-template-columns:1fr;grid-row-gap:2vh;padding:3vh 3vw}
+.land .wrap{grid-template-columns:1.3fr 1fr;grid-column-gap:3vw}
+h1{font-size:4vh;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:2.4vh;margin:0 0 1vh;color:#1DE9B6;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sub{font-size:1.8vh;color:#9aa3a0;margin:.6vh 0 0}
+.card{background:#1a1f1d;border:2px solid #262928;border-radius:12px;padding:2vh 2vw}
+.big{display:grid;grid-template-columns:1fr 1fr 1fr;grid-column-gap:1.5vw}
+.big div{background:#121212;border-radius:10px;padding:1.4vh 1vw}
+.big b{display:block;font-size:4.5vh;font-weight:800}
+.big span{font-size:1.6vh;color:#9aa3a0}
+table{width:100%;border-collapse:collapse;font-size:1.7vh}
+td{padding:.5vh .4vw;border-bottom:1px solid #262928}
+td.r{text-align:right;font-weight:700}
+.ok{color:#1DE9B6}.no{color:#f2a65a}
+#lp{width:100%;height:24vh;display:block;background:#121212;border-radius:10px}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);grid-column-gap:1vw;grid-row-gap:1vh;margin-top:1.2vh}
+button{font:inherit;font-size:1.9vh;padding:1.6vh 0;border-radius:10px;border:2px solid #262928;background:#121212;color:#f3f3ee}
+button.on{border-color:#19B99A;color:#1DE9B6}
+.qr{display:grid;grid-template-columns:22vh 1fr;grid-column-gap:2vw;align-items:center}
+.qr svg{width:22vh;height:22vh;display:block;border-radius:8px}
+.mono{font-family:Menlo,Consolas,monospace;font-size:1.5vh;color:#9aa3a0;word-break:break-all}
+a{color:#1DE9B6}
+.links a{display:block;font-size:1.9vh;padding:1vh 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div>
+  <h1>Prueba de la Flip · e-cycle</h1>
+  <p class="sub">Para el ensayo del 15-12. Saca una foto a esta pantalla después de 1 minuto.</p>
+ </div>
+ <div class="card big">
+  <div><b id="kFps">…</b><span>cuadros/seg. del Liquid Pixel</span></div>
+  <div><b id="kNet">…</b><span>respuesta del backend (ms)</span></div>
+  <div><b id="kOk">…</b><span>funciones modernas presentes</span></div>
+ </div>
+ <div class="card">
+  <h2>Liquid Pixel en canvas</h2>
+  <canvas id="lp"></canvas>
+  <div class="btns">
+   <button data-s="0" class="on">Reposo</button><button data-s="1">Clasificar</button><button data-s="2">Trazar</button><button data-s="3">Educar</button>
+   <button data-d="14">Densidad baja</button><button data-d="24" class="on">Media</button><button data-d="40">Alta</button><button id="bPause">Pausar</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Navegador</h2>
+  <table id="tests"></table>
+ </div>
+ <div class="card">
+  <h2>Red y backend</h2>
+  <table>
+   <tr><td>Consultas al backend cada 2 s</td><td class="r" id="nCount">0</td></tr>
+   <tr><td>Errores</td><td class="r" id="nErr">0</td></tr>
+   <tr><td>Última entrega vista</td><td class="r" id="nLast">—</td></tr>
+   <tr><td>Promedio / peor (ms)</td><td class="r" id="nAvg">—</td></tr>
+  </table>
+  <p class="mono" id="nMsg"></p>
+ </div>
+ <div class="card qr">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#f3f3ee" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#121212" d="M2 2.5h7m2 0h5m1 0h1m2 0h3m1 0h7m-29 1h1m5 0h1m1 0h1m1 0h4m6 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h3m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m5 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m1 0h3m4 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m1 0h3m1 0h2m-18 1h3m1 0h2m3 0h2m5 0h2m7 0h2m-27 1h1m2 0h1m3 0h2m2 0h1m4 0h1m1 0h1m2 0h3m3 0h1m-29 1h1m3 0h1m1 0h2m2 0h5m2 0h1m2 0h1m1 0h1m2 0h3m-28 1h1m1 0h3m2 0h2m1 0h1m4 0h1m2 0h3m2 0h1m4 0h1m-28 1h1m4 0h1m1 0h6m2 0h2m1 0h1m1 0h1m1 0h1m1 0h4m-27 1h1m4 0h1m4 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m-29 1h1m3 0h1m1 0h2m4 0h2m5 0h2m1 0h4m1 0h2m-29 1h6m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m-28 1h1m1 0h1m2 0h5m4 0h1m3 0h1m1 0h2m1 0h3m1 0h1m-27 1h2m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-24 1h1m1 0h1m1 0h7m3 0h2m1 0h2m1 0h1m1 0h1m2 0h1m-23 1h2m2 0h1m1 0h1m2 0h1m4 0h2m2 0h2m3 0h3m-28 1h7m2 0h1m1 0h1m1 0h1m1 0h12m-20 1h3m1 0h2m4 0h1m1 0h1m3 0h2m2 0h1m-29 1h7m9 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-28 1h1m5 0h1m1 0h2m2 0h1m7 0h1m3 0h1m2 0h2m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h3m1 0h2m1 0h7m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m4 0h1m4 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m-29 1h1m5 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m2 0h2m1 0h1m-28 1h7m2 0h5m1 0h1m2 0h6m1 0h1m1 0h1"/></svg>
+  <div>
+   <h2>QR a la app</h2>
+   <p class="sub">Escanéalo desde 2 y 4 metros. Debe abrir e-cycle-tau.vercel.app</p>
+   <div class="links">
+    <a href="https://e-cycle-tau.vercel.app/trazabilidad.html?vivo">Abrir la pantalla en vivo de la demo</a>
+    <a href="https://e-cycle-tau.vercel.app/">Abrir la app</a>
+   </div>
+  </div>
+ </div>
+ <div class="card"><p class="mono" id="ua"></p></div>
+</div>
+<script>
+(function(){
+var w=window;
+// Polyfills (mismos que hub-estacion), con window y no globalThis
+if(!Object.fromEntries){Object.fromEntries=function(it){var o={};for(var i=0;i<it.length;i++){o[it[i][0]]=it[i][1];}return o;};}
+if(!String.prototype.replaceAll){String.prototype.replaceAll=function(a,b){return this.split(a).join(b);};}
+if(!w.queueMicrotask){w.queueMicrotask=function(f){Promise.resolve().then(f);};}
+var nativeRR=!!(w.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype.roundRect);
+if(w.CanvasRenderingContext2D&&!nativeRR){CanvasRenderingContext2D.prototype.roundRect=function(x,y,ww,h,r){r=Math.min(r||0,ww/2,h/2);this.moveTo(x+r,y);this.arcTo(x+ww,y,x+ww,y+h,r);this.arcTo(x+ww,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+ww,y,r);this.closePath();};}
+
+function E(id){return document.getElementById(id);}
+function syn(src){try{new Function(src);return true;}catch(e){return false;}}
+function css(p,v){return !!(w.CSS&&CSS.supports&&CSS.supports(p,v));}
+var flexGap=(function(){var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);return ok;})();
+var T=[
+ ['Sintaxis ?. y ?? (si falla: compilar a chrome69)',syn('var a={};return a?.b??1')],
+ ['Sintaxis moderna básica (let, =>, clases)',syn('let a=()=>1;class B{};return a()')],
+ ['fetch',!!w.fetch],
+ ['Promise',!!w.Promise],
+ ['WebSocket (canal en vivo)',!!w.WebSocket],
+ ['globalThis',typeof globalThis!=='undefined'],
+ ['roundRect nativo (hay parche)',nativeRR],
+ ['Array.flat',!!Array.prototype.flat],
+ ['requestAnimationFrame',!!w.requestAnimationFrame],
+ ['CSS clamp()',css('width','clamp(1px,2vw,3px)')],
+ ['CSS gap en flex',flexGap],
+ ['CSS 100dvh',css('height','100dvh')],
+ ['CSS inset',css('inset','0')],
+ ['CSS grid',css('display','grid')],
+ ['Pantalla completa',!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)]
+];
+var ok=0,h='';
+for(var i=0;i<T.length;i++){if(T[i][1])ok++;h+='<tr><td>'+T[i][0]+'</td><td class="r '+(T[i][1]?'ok':'no')+'">'+(T[i][1]?'Sí':'No')+'</td></tr>';}
+E('tests').innerHTML=h;E('kOk').innerHTML=ok+'/'+T.length;
+E('ua').innerHTML=navigator.userAgent+' · '+screen.width+'×'+screen.height+' · ventana '+w.innerWidth+'×'+w.innerHeight+' · dpr '+(w.devicePixelRatio||1);
+function lay(){document.body.className=w.innerWidth>w.innerHeight?'land':'';}
+lay();w.addEventListener('resize',lay);
+
+// Liquid Pixel simplificado
+var C=['#161e1c','#093029','#004D40','#0c8b6f','#19B99A','#1DE9B6'];
+var cv=E('lp'),cx=cv.getContext('2d'),st=0,dens=24,paused=false,fr=0,t0=Date.now(),last=0;
+function size(){var r=w.devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;}
+size();w.addEventListener('resize',size);
+function val(x,y,c,r,t){
+ var nx=x/c,ny=y/r;
+ if(st===0)return .5+.5*Math.sin(nx*6+t*.8)*Math.cos(ny*5-t*.6);
+ if(st===1){var k=Math.floor(nx*3),cxk=(k+.5)/3,d=Math.sqrt((nx-cxk)*(nx-cxk)*9+(ny-.5)*(ny-.5)*2);return Math.max(0,1-d*1.3+.15*Math.sin(t*2+k));}
+ if(st===2){var p=(t*.25)%1,dx=nx-p;if(dx<0)dx+=1;var band=Math.abs(ny-.5-.18*Math.sin(nx*9));return Math.max(0,1-band*5)*(dx<.35?1-dx/.35:.15);}
+ var f=(t*.15)%1.2;return (nx<f&&ny>.15&&ny<.85&&nx>.1&&nx<.9)?.6+.4*Math.sin(t*3+nx*8):.08;
+}
+function draw(){
+ if(!paused){
+  var t=(Date.now()-t0)/1000,W=cv.width,H=cv.height,c=dens,s=W/c,r=Math.floor(H/s);
+  cx.fillStyle='#121212';cx.fillRect(0,0,W,H);
+  for(var y=0;y<r;y++)for(var x=0;x<c;x++){var v=val(x,y,c,r,t);if(v<.06)continue;var ci=Math.min(5,Math.floor(v*6));cx.fillStyle=C[ci];cx.beginPath();cx.roundRect(x*s+s*.1,y*s+s*.1,s*.8,s*.8,s*.18);cx.fill();}
+  fr++;
+ }
+ var n=Date.now();if(n-last>1000){E('kFps').innerHTML=paused?'—':Math.round(fr*1000/(n-last));fr=0;last=n;}
+ w.requestAnimationFrame(draw);
+}
+last=Date.now();w.requestAnimationFrame(draw);
+var bs=document.getElementsByTagName('button');
+for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){
+ var b=this,g=b.getAttribute('data-s')!==null?'data-s':(b.getAttribute('data-d')!==null?'data-d':null);
+ if(!g){paused=!paused;b.innerHTML=paused?'Seguir':'Pausar';return;}
+ for(var k=0;k<bs.length;k++)if(bs[k].getAttribute(g)!==null)bs[k].className='';
+ b.className='on';if(g==='data-s')st=+b.getAttribute(g);else dens=+b.getAttribute(g);
+});}
+
+// Red: misma consulta de solo lectura que usa la pantalla en vivo
+var U='https://iuywmhzzqmbwpynvtmha.supabase.co/rest/v1/rpc/ultimas_declaraciones',K='sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL';
+var cnt=0,err=0,sum=0,worst=0;
+function poll(){
+ var x=new XMLHttpRequest(),a=Date.now();
+ x.open('POST',U,true);x.setRequestHeader('apikey',K);x.setRequestHeader('Content-Type','application/json');x.timeout=8000;
+ x.onload=function(){var ms=Date.now()-a;if(x.status>=200&&x.status<300){cnt++;sum+=ms;if(ms>worst)worst=ms;E('kNet').innerHTML=ms;try{var l=JSON.parse(x.responseText);E('nLast').innerHTML=(l&&l[0]&&l[0].codigo)||'sin entregas';}catch(e){}E('nMsg').innerHTML='';}else{err++;E('nMsg').innerHTML='HTTP '+x.status;}upd();};
+ x.onerror=function(){err++;E('nMsg').innerHTML='Sin conexión al backend (red de la sede o bloqueo)';upd();};
+ x.ontimeout=function(){err++;E('nMsg').innerHTML='Tiempo agotado (8 s)';upd();};
+ x.send('{}');
+}
+function upd(){E('nCount').innerHTML=cnt;E('nErr').innerHTML=err;if(cnt)E('nAvg').innerHTML=Math.round(sum/cnt)+' / '+worst;if(!cnt&&err)E('kNet').innerHTML='✕';}
+poll();setInterval(poll,2000);
+})();
+</script>
+</body>
+</html>

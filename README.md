@@ -1,0 +1,8 @@
+# e-cycle · pantallas de la defensa
+
+Sitio estático (sin build) para la defensa del 15-16 de diciembre de 2026. Separado de la app (repo E-Cycle).
+
+- `/` menú · `?p=deck` proyector · `?p=fv` Flip vertical (QR a la app) · `?p=fh` Flip horizontal · `?p=sala&local` ensayo de las tres juntas
+- `/flip-prueba.html` prueba de compatibilidad de la Samsung Flip 2 (Chrome 69)
+- Sincronización: el deck escribe el momento en Supabase (`rpc/defensa_fijar`, con clave de presentador que NO va en el repo) y las Flip lo leen cada 1 s por REST.
+- Compatible con Chrome 69: sin `?.`, `??`, clamp, inset, aspect-ratio ni gap en flex.

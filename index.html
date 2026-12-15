@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>e-cycle · Pantallas de la defensa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- Para el navegador de la Samsung Flip 2 (Chrome 69): sin clamp, inset, aspect-ratio ni gap en flex. -->
+<style>
+html,body{margin:0;height:100%;background:#121212;color:#ecefed;font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+*{box-sizing:border-box}
+#app{position:absolute;top:0;left:0;right:0;bottom:0}
+.scr{position:absolute;top:0;left:0;right:0;bottom:0}
+.lab{display:none}
+.host{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+.box{position:absolute;overflow:hidden}
+.box>canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.box>canvas.wv{z-index:8;pointer-events:none}
+.stg{position:absolute;top:0;left:0;transform-origin:0 0;z-index:3}
+.lay,.vis,.vin,.txt{position:absolute;top:0;left:0;width:100%;height:100%}
+.shade{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(to top,rgba(18,18,18,.94) 0,rgba(18,18,18,.55) 34%,rgba(18,18,18,0) 60%)}
+.shadeT{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(to bottom,rgba(18,18,18,.95) 0,rgba(18,18,18,.5) 26%,rgba(18,18,18,0) 44%)}
+.logoS,.secl,.cap,.tag,.browser,.phone,.qrc,.ch{position:absolute}
+.secl{display:flex;align-items:center;font-size:24px;letter-spacing:.14em;color:#9aa39f;font-weight:700}
+.secl i{display:flex;margin-left:18px}.secl b{width:14px;height:14px;border-radius:3px;background:#2c3331;margin-left:8px}.secl b.on{background:#1DE9B6}
+.tx{position:absolute;display:block}
+.tx>div{margin-bottom:12px}
+.ey{color:#1DE9B6;font-weight:700;letter-spacing:.12em}
+.h{font-weight:800;line-height:1.02;letter-spacing:-.025em;color:#F5F4EB}
+.s{color:#c5cbc8;line-height:1.35}
+.rv{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);animation:rv .9s steps(14,end) forwards}
+@keyframes rv{to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+.out{animation:out .34s steps(8,end) forwards}
+@keyframes out{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+.rvv{-webkit-clip-path:inset(0 0 100% 0);clip-path:inset(0 0 100% 0);animation:rvv 1s steps(12,end) forwards}
+@keyframes rvv{to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+.cap{color:#c5cbc8;font-size:28px;line-height:1.35}.cap b{color:#F5F4EB;font-size:34px}
+.cap span{display:block}
+.tag{font-size:22px;letter-spacing:.1em;color:#f2a65a;border:2px solid #6b4a24;background:rgba(18,18,18,.85);border-radius:99px;padding:4px 20px}
+.browser{border-radius:22px;overflow:hidden;background:#0e0f0f;box-shadow:0 0 0 2px #2c302e,0 40px 90px rgba(0,0,0,.6)}
+.browser .bb{height:56px;background:#1d201f;display:flex;align-items:center;padding:0 22px}
+.browser .bb i{width:15px;height:15px;border-radius:50%;background:#3a3f3d;margin-right:12px}
+.browser .bb b{margin-left:14px;font-weight:400;font-size:22px;color:#9aa39f;background:#121212;border-radius:10px;padding:2px 20px}
+.browser img{display:block;width:100%}
+.phone{border-radius:48px;background:#050606;padding:10px;box-shadow:0 0 0 2px #2c302e,0 40px 90px rgba(0,0,0,.6)}
+.phone .vp{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:#121212}
+.phone .vp img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;object-position:top;transition:opacity 1.2s}
+.qrc{background:#F5F4EB;color:#121212;display:flex;align-items:center}
+.qrc canvas{display:block;flex:none}
+.qt{margin-left:40px}.qt b{display:block;font-size:56px;font-weight:800;line-height:1.05}.qt small{display:block;font-size:30px;color:#3c403e;margin-top:14px}
+canvas.fly{position:absolute;top:0;left:0;pointer-events:none;z-index:6}
+.center{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pr{position:absolute;left:96px;top:260px;width:1408px;display:grid;grid-template-columns:repeat(3,1fr);grid-gap:40px}
+.pr.big{left:96px;top:110px;width:1728px;grid-gap:48px}
+.pc{background:rgba(18,18,18,.72);border:2px solid #24302c;border-radius:36px;padding:26px 26px 32px}
+.pcv{position:relative;height:330px;border-radius:22px;overflow:hidden;margin-bottom:24px}
+.pr.big .pcv{height:520px}
+.pcv canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.pc b{display:block;font-size:52px;font-weight:800;color:#F5F4EB;letter-spacing:-.02em}
+.pc span{display:block;font-size:26px;color:#c5cbc8;margin-top:6px}
+.pr.big .pc b{font-size:64px}
+.ch{color:#c5cbc8}.cht{font-size:30px;font-weight:800;color:#F5F4EB;margin-bottom:26px}
+.ir{margin-bottom:26px}.ir span{display:block;font-size:24px;margin-bottom:8px}
+.ir .bar{display:flex;align-items:center;height:44px}
+.ir i{display:block;height:44px;border-radius:10px;background:#1DE9B6;transform-origin:0 50%;transform:scaleX(0);animation:grow .9s cubic-bezier(.2,.8,.2,1) forwards}
+.ir em{white-space:nowrap;font-style:normal;font-weight:800;font-size:30px;color:#F5F4EB;margin-left:18px}
+@keyframes grow{to{transform:scaleX(1)}}
+.pb rect{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:pop .5s ease-out forwards}
+@keyframes pop{to{opacity:1}}
+.chn{font-size:20px;color:#9aa39f;margin-top:8px;width:684px}
+/* barra del presentador */
+#hud{display:none}
+.v-deck #hud,.v-sala #hud{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px;background:rgba(11,12,12,.94);border-top:1px solid #2a2e2c}
+.v-deck #hud{opacity:0;transition:opacity .4s}.v-deck.hud-on #hud{opacity:1}
+.tl{display:flex;overflow-x:auto;padding-bottom:6px}
+.act{margin-right:10px}.act>span{display:block;font-size:11px;letter-spacing:.08em;color:#9aa39f;text-transform:uppercase;white-space:nowrap}
+.ctr{display:flex;align-items:center;flex-wrap:wrap}
+.ctr>*{margin:4px 8px 4px 0}
+button{font:inherit;font-size:15px;color:#ecefed;background:#1b1d1c;border:1px solid #2a2e2c;border-radius:12px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #1DE9B6;outline-offset:2px}
+.mo{margin-right:4px;color:#9aa39f}.mo.cur{background:#0f3b31;border-color:#19B99A;color:#ecefed}
+#now{flex:1;min-width:160px;color:#9aa39f;font-size:14px}#now b{color:#ecefed}
+#st{font-size:13px;color:#1DE9B6}#st.bad{color:#f2a65a}
+.offline-badge{display:none}
+.offline .offline-badge{display:block;position:fixed;right:12px;top:10px;z-index:30;font-size:12px;color:#f2a65a;opacity:.7}
+/* sala: las tres pantallas juntas (vista previa) */
+.v-sala #app{bottom:118px;display:grid;grid-template-columns:1.333fr .5625fr;grid-template-rows:1fr 1fr;grid-gap:10px;padding:10px}
+.v-sala .scr{position:relative}
+.v-sala .s-deck{grid-column:1;grid-row:1}.v-sala .s-fv{grid-column:2;grid-row:1/3}.v-sala .s-fh{grid-column:1;grid-row:2}
+.v-sala .lab{display:block;position:absolute;top:0;left:0;font-size:12px;color:#9aa39f;z-index:2}
+.v-sala .host{top:18px}
+@media (max-width:820px){.v-sala{overflow:auto}.v-sala #app{position:relative;display:block;height:auto;bottom:auto;padding:10px 10px 200px}.v-sala .scr{height:62vw;margin-bottom:12px}.v-sala .s-fv{height:150vw}}
+/* menú */
+#menu{display:none;max-width:760px;margin:0 auto;padding:40px 20px;overflow:auto;height:100%}
+.v-menu{overflow:auto}.v-menu #menu{display:block}.v-menu #app{display:none}
+#menu h1{font-size:34px;margin:0 0 8px}#menu p{color:#9aa39f}
+#menu a{display:block;background:#1b1d1c;border:1px solid #2a2e2c;border-radius:14px;padding:16px 18px;margin:10px 0;color:#ecefed;text-decoration:none}
+#menu a b{display:block;font-size:18px}#menu a span{color:#9aa39f;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv,.rvv{clip-path:none!important;-webkit-clip-path:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud"></div>
+<div class="offline-badge">sin señal · en loop</div>
+<div id="menu">
+  <h1>e-cycle · pantallas de la defensa</h1>
+  <p>Abre cada vista en su pantalla. El proyector manda y las Flip lo siguen solas cada segundo, sin iniciar sesión.</p>
+  <a href="?p=deck"><b>Proyector · deck</b><span>Avanza con las flechas, el clicker o la barra que aparece al mover el mouse.</span></a>
+  <a href="?p=fv"><b>Flip vertical · QR a la app</b><span>El código para probar la app siempre está visible.</span></a>
+  <a href="?p=fh"><b>Flip horizontal · branding</b><span>Agrega &amp;v=2 o &amp;v=3 para ver las otras propuestas.</span></a>
+  <a href="?p=sala&amp;local"><b>Las tres juntas (ensayo local)</b><span>No mueve las Flip de la sala.</span></a>
+  <a href="https://e-cycle-tau.vercel.app/"><b>La app</b><span>e-cycle-tau.vercel.app</span></a>
+</div>
+<script src="datos.js"></script>
+<script src="contenido.js"></script>
+<script src="lp.js"></script>
+<script src="applogo.js"></script>
+<script src="defensa.js"></script>
+</body>
+</html>
