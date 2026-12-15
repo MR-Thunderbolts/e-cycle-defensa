@@ -35,11 +35,11 @@
 
   function LP(cv, cols) {
     this.cv = cv; this.ctx = cv.getContext('2d'); this.cols = cols; this.st = 'reposo'; this.dim = 1; this.energy = 1;
-    this.fade = 'none'; this.mask = null; this.maskDim = 0.4; this.seed = hash(cols * 7) * 100; this.lite = false; this.W = 1; this.H = 1;
+    this.fade = 'none'; this.mask = null; this.maskDim = 0.4; this.seed = hash(cols * 7) * 100; this.lite = false; this.dprMax = 2; this.W = 1; this.H = 1;
     this.lum = new Float32Array(1);
   }
   LP.prototype.size = function (w, h) {
-    var dpr = this.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    var dpr = this.lite ? 1 : Math.min(this.dprMax, window.devicePixelRatio || 1); // dprMax lo fija el nivel de calidad
     this.W = Math.max(1, (w * dpr) | 0); this.H = Math.max(1, (h * dpr) | 0);
     this.cv.width = this.W; this.cv.height = this.H; this.cs = this.W / this.cols; this.rows = Math.ceil(this.H / this.cs);
     var old = this.lum; this.lum = new Float32Array(this.cols * this.rows);
