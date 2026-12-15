@@ -367,29 +367,11 @@
     P.forEach(function (p, i) { h += chip(g, p[0], y - 3.2, '<b>' + p[1] + '</b>', { c: 'gc' + (i === 3 ? ' hi' : ''), d: 0.8 + i * 0.25 }) + chip(g, p[0], y + 3.2, p[2], { c: 'gc', d: 0.95 + i * 0.25 }); });
     return h + chip(g, 3, 19.5, 'Fuentes: Diario Oficial (DS 22/2025) y Oyarzún (2026). e-cycle no participó en el piloto.', { c: 'src', d: 1.9 });
   }
-  function gActores(scr) { // el mapa de actores de la Memoria (Fig. 2.2): anillos de proximidad y sectores
-    var g = GG(scr), cx = 30.5, cy = 13.6, R = [3.4, 6.6, 9.8], h = '';
-    var N = [['Hogar · vecinos', 0, 150, 'ok'], ['Comercios del canje', 1, 150, 'proj'], ['Reciclapp', 2, 150, 'ref'], ['Pañiwe', 0, 30, 'warn'], ['Midas Chile', 1, -12, 'ref'], ['Chilenter', 1, 32, 'ref'], ['Recicladores de base', 1, 62, 'ref'], ['ReSimple · envases', 2, 62, 'ref'],
-      ['Municipalidad La Florida', 0, 270, 'ok'], ['TRAEE', 1, 335, 'ref'], ['Productores obligados', 2, 298, 'ref'], ['MMA · SMA', 2, 242, 'ref']];
-    var CL = { ok: '#1DE9B6', warn: '#F29B38', ref: '#8E9492', proj: '#8E9492' }, LV2 = { ok: 1, warn: 0.8, ref: 0.62, proj: 0.5 };
-    function P(r, a) { a = a * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
-    gmask(scr.lp, function (put, c, r) {
-      for (var y = 0; y < r; y++) for (var q = 0; q < c; q++) {
-        var d = Math.sqrt((q + 0.5 - cx) * (q + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy));
-        if (d < 1.7) put(q, y, 0.95);
-        else if (Math.abs(d - R[0]) < 0.5) put(q, y, 0.46); else if (Math.abs(d - R[1]) < 0.5) put(q, y, 0.38); else if (Math.abs(d - R[2]) < 0.5) put(q, y, 0.3);
-        else if (d < R[0]) put(q, y, 0.2); else if (d < R[1]) put(q, y, 0.12); else if (d < R[2]) put(q, y, 0.06);
-      }
-      [90, -30, 210].forEach(function (a, i) { var p0 = P(1.8, a), p1 = P(R[2], a); gline(put, [[p0[0] - 0.5, p0[1] - 0.5], [p1[0] - 0.5, p1[1] - 0.5]], i * 0.33, 0.6); });
-      N.forEach(function (n) { if (n[1] === 0) { var p = P(R[0], n[2]); gline(put, [[cx - 0.5, cy - 0.5], [p[0] - 0.5, p[1] - 0.5]], 0.5, 0.4); } });
-      N.forEach(function (n) { var p = P(R[n[1]], n[2]); put(p[0] - 0.5, p[1] - 0.5, LV2[n[3]]); });
-    });
-    h += chip(g, cx, cy, 'Aparato<br>en desuso', { c: 'gc core', d: 0.6 });
-    N.forEach(function (n, i) { var p = P(R[n[1]], n[2]), left = n[2] > 95 && n[2] < 265; h += chip(g, p[0] + (left ? -0.7 : 0.7), p[1], dot(CL[n[3]]) + n[0], { c: (left ? 'rm' : 'lm') + (n[3] === 'proj' ? ' proj' : '') + (n[3] === 'ok' ? ' ok' : ''), d: 0.9 + n[1] * 0.3 + i * 0.03 }); });
-    ['DIRECTO', 'CADENA', 'SISTEMA'].forEach(function (t, k) { h += chip(g, cx, cy - R[k] + 0.9, t, { c: 'gc ey', d: 0.7 + k * 0.2 }); });
-    h += chip(g, 15.5, 5.6, 'CIUDADANÍA Y COMERCIO', { c: 'ey', d: 1.2 }) + chip(g, 43.4, 4.2, 'OPERACIÓN Y VALORIZACIÓN', { c: 'rm ey', d: 1.2 }) + chip(g, cx, 24.3, 'ESTADO Y SISTEMA DE GESTIÓN', { c: 'gc ey', d: 1.2 });
-    h += chip(g, 2.2, 15.5, dot('#1DE9B6') + 'Contacto aplicado<br>' + dot('#F29B38') + 'Contactado, sin respuesta<br>' + dot('#8E9492') + 'Referencia<br><i class="d dsh"></i>Proyección', { c: 'leg', d: 1.6 });
-    return h + chip(g, 2.2, 21.4, 'e-cycle opera en el anillo directo, entre el hogar y el operador.<br>Sin contacto con Pañiwe ni TRAEE. Memoria, Fig. 2.2.', { c: 'src', d: 1.8 });
+  function gActores(scr) { // el mapa de actores tal como está en la Memoria (Fig. 2.2): legibilidad antes que estilo
+    var g = GG(scr); gmask(scr.lp, function () { }); scr.lp.maskDim = 0.22; // la grilla queda de fondo, tenue
+    var h = '<div class="glp fig" style="left:792px;top:232px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.actores.replace('<svg ', '<svg width="993" height="780" ') + '</div>';
+    h += chip(g, 2.2, 14.6, dot('#1DE9B6') + 'Contacto aplicado<br>' + dot('#F29B38') + 'Contactado, sin respuesta<br>' + dot('#8E9492') + 'Referencia<br><i class="d dsh"></i>Proyección', { c: 'leg', d: 1.6 });
+    return h + chip(g, 2.2, 20.6, 'Actores por proximidad al aparato (anillos)<br>y por rol (sectores). e-cycle opera en el anillo<br>directo, entre el hogar y el operador.<br>Sin contacto con Pañiwe ni TRAEE. Memoria, Fig. 2.2.', { c: 'src', d: 1.8 });
   }
   function gBench(scr) { // posicionamiento según información pública (Anexo A)
     var g = GG(scr), x0 = 15, x1 = 41, y0 = 4, y1 = 21, mx = 28, my = 12.5, h = '';
@@ -412,16 +394,9 @@
     xs.forEach(function (x, i) { h += chip(g, x + 0.5, y + 3.4, '<b>' + (i + 1) + '. ' + S[i] + '</b><small class="' + (i < 2 ? 'ok' : 'sim') + '">' + (i < 2 ? 'existe hoy' : 'simulado') + '</small>', { c: 'gc sm', s: 'top:' + Math.round((y + 2.4) * g.cs) + 'px;-webkit-transform:translateX(-50%);transform:translateX(-50%)', d: 0.9 + i * 0.18 }); });
     return h + chip(g, 3, 18.5, 'Backend de prueba: los pasos 1 y 2 quedan registrados; del 3 al 7 los haría el operador (proyección).', { c: 'src', d: 2.2 });
   }
-  function gDiamante(scr) { // Doble Diamante armado con la grilla (deck, momento del giro)
-    var g = GG(scr), cy = 9.2, hh = 4, hw = 8.6, cxs = [11, 29], F = [['01 · Descubrir', 'Encuesta · terreno · benchmark', 0.4], ['02 · Definir', '5 porqués · FODA · requerimientos', 0.55], ['03 · Desarrollar', 'Flujos · sistema de diseño · MVP', 0.75], ['04 · Entregar', 'Focus group · Maze · revisión experta', 1]], h = '';
-    gmask(scr.lp, function (put, c, r) {
-      for (var y = 0; y < r; y++) for (var q = 0; q < c; q++) cxs.forEach(function (cx, k) {
-        var u = Math.abs(q + 0.5 - cx) / hw + Math.abs(y + 0.5 - cy) / hh;
-        if (u <= 1.02) { var half = k * 2 + (q + 0.5 >= cx ? 1 : 0); put(q, y, u > 0.84 ? Math.min(1, F[half][2] + 0.2) : F[half][2] * 0.7); }
-      });
-    });
-    F.forEach(function (f, i) { var cx = cxs[i >> 1] + (i % 2 ? 0.45 : -0.45) * hw; h += chip(g, cx, cy, '<b>' + f[0] + '</b><small>' + f[1] + '</small>', { c: 'gc sm', d: 0.9 + i * 0.25 }); });
-    return h + chip(g, 20, cy - 2.6, 'DOBLE DIAMANTE', { c: 'gc ey hi', d: 0.6 });
+  function gDiamante(scr) { // el Doble Diamante de la Memoria (Fig. 1.3), sobre un panel translúcido
+    gmask(scr.lp, function () { }); scr.lp.maskDim = 0.25;
+    return '<div class="glp fig" style="left:262px;top:150px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.diamante.replace('viewBox="0 -34 1000 370"', 'viewBox="0 -34 1000 330"').replace('<svg ', '<svg width="1040" height="343" ') + '</div>';
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
   var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
