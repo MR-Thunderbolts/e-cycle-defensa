@@ -280,12 +280,17 @@
   function svgWrap(W, H, body) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="display:block;overflow:visible">' + body + '</svg>'; }
   function T(x, y, t, sz, fill, anchor, w, dl) { return '<text class="lt" x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="' + (fill || '#c5cbc8') + '" font-weight="' + (w || 400) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + ' style="animation-delay:' + (dl || 1.2) + 's">' + t + '</text>'; }
   var SRC = '#7f8985';
-  function chCajon() { // 12 personas de la encuesta: 7 lo guardan en un cajón
-    var b = '', s = 150, g = 26;
-    for (var i = 0; i < 12; i++) { var c = i % 6, r = Math.floor(i / 6), on = i < 7; b += sq(c * (s + g), r * (s + g), s, on ? '#1DE9B6' : '#1a2a26', ldl(c * 6, r * 6, 1)); }
-    b += T(0, 2 * (s + g) + 50, '7 de 12 personas guardan el aparato que ya no usan', 34, '#F5F4EB', '', 700, 1.6);
-    b += T(0, 2 * (s + g) + 96, 'Encuesta exploratoria propia (2025, n = 12). Orienta, no representa a la población.', 24, SRC, '', 400, 1.8);
-    return svgWrap(6 * (s + g), 2 * (s + g) + 110, b);
+  function chNum(str, W) { // número grande hecho de celdas (fuente de píxeles del Liquid Pixel)
+    var w = LP.textWidth(str), c = w + 2, r = 9, m = LP.text(LP.blank(c, r), c, r, str, c / 2, r / 2, 1), cs = W / c, b = '';
+    for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) b += sq(x * cs, y * cs, cs * 0.86, m[y * c + x] > 0 ? '#1DE9B6' : '#152320', m[y * c + x] > 0 ? ldl(x * 1.5, y * 1.5, 3) : (0.1 + hash(x * 7 + y) * 0.5).toFixed(2));
+    return svgWrap(W, r * cs, b);
+  }
+  function chCajon(nc, s) { // 12 personas de la encuesta: 7 lo guardan en un cajón
+    nc = nc || 6; s = s || 150; var b = '', g = Math.round(s * 0.17), nr = Math.ceil(12 / nc), y = nr * (s + g);
+    for (var i = 0; i < 12; i++) { var c = i % nc, r = Math.floor(i / nc), on = i < 7; b += sq(c * (s + g), r * (s + g), s, on ? '#1DE9B6' : '#1a2a26', ldl(c * 6, r * 6, 1)); }
+    b += T(0, y + 50, '7 de 12 personas guardan', 38, '#F5F4EB', '', 700, 1.6) + T(0, y + 96, 'el aparato que ya no usan.', 38, '#F5F4EB', '', 700, 1.7);
+    b += T(0, y + 146, 'Encuesta exploratoria propia (2025, n = 12).', 24, SRC, '', 400, 1.8);
+    return svgWrap(nc * (s + g), y + 160, b);
   }
   function chCanal() { // waffle de 100 celdas: de dónde vino lo recolectado en 2017
     var b = '', s = 40, g = 8, cols = 20;
@@ -381,17 +386,32 @@
   /* ---------- Flip vertical (1080 × 1920): texto, la app y el QR siempre visible ---------- */
   var PH = ['esc', 'dec', 'pts', 'ben', 'his'], phI = 0;
   function fvBuild(scr, lay) {
-    lay.innerHTML = '<div class="shadeT"></div><div class="logoS" style="left:96px;top:110px;width:300px">' + logoSvg() + '</div><div class="txt"></div>' +
+    lay.innerHTML = '<div class="shadeT"></div><div class="vis"></div><div class="logoS" style="left:96px;top:110px;width:300px">' + logoSvg() + '</div><div class="txt"></div>' +
       '<div class="phone" style="left:350px;top:620px;width:380px;height:822px"><div class="vp">' + PH.map(function (p, k) { return '<img src="img/' + p + '.jpg" alt="" style="opacity:' + (k === phI ? 1 : 0) + '">'; }).join('') + '</div></div>';
   }
+  var DEMO = 5; // desde «La demo» la Flip vertical muestra la app y el QR; antes, el problema y la idea
   function fvMoment(scr, m, first) {
-    var mo = M[m]; scr.lp.st = mo.st === 'educando' ? 'reposo' : mo.st; scr.lp.dim = 0.7;
-    swap(scr.lay.querySelector('.txt'), txt(mo.fa, { l: 96, t: 250, w: 888, ey: 40, h: 96, s: 44 }), first);
+    var mo = M[m], lp = scr.lp, app = m >= DEMO, fv = mo.fv || {};
+    lp.st = mo.st === 'educando' ? 'reposo' : mo.st; lp.dim = app ? 0.7 : 1; lp.energy = 1; lp.setMask(null); lp.maskDim = 0.4; lp.fade = 'none';
+    var ph = scr.lay.querySelector('.phone'), sh = scr.lay.querySelector('.shadeT');
+    if (ph) ph.style.display = app ? '' : 'none'; if (sh) sh.style.display = app || fv.ch ? '' : 'none';
+    if (scr.qrCard) {
+      var was = scr.qrCard.style.display !== 'none';
+      scr.qrCard.style.display = app ? '' : 'none';
+      if (app && !was) setTimeout(function () { assemble(scr, scr.qr); }, 300);
+    }
+    var host = document.createElement('div'), t = app ? mo.fa : (fv.t || ['', '', '']); host.className = 'vin';
+    var lg = scr.lay.querySelector('.logoS'); if (lg) lg.style.display = m === 0 ? 'none' : '';
+    if (!app && fv.ch === 'cajon') host.innerHTML = '<div class="fch" style="left:96px;top:560px">' + chCajon(3, 210) + '</div>';
+    if (!app && fv.num) { lp.dim = 0.6; host.innerHTML = '<div class="fch" style="left:96px;top:640px">' + chNum(fv.num, 888) + '</div>'; }
+    if (!app && fv.ch === 'principios') { lp.dim = 0.5; var g = principios(host, false); g.className = 'pr col'; }
+    swap(scr.lay.querySelector('.txt'), t[0] || t[1] || t[2] ? txt(t, fv.num ? { l: 96, b: 170, w: 888, ey: 40, h: 88, s: 40 } : { l: 96, t: 250, w: 888, ey: 40, h: 96, s: 44 }) : '', first);
+    var vis = scr.lay.querySelector('.vis'); if (vis) { stopIn(vis); vis.innerHTML = ''; vis.appendChild(host); }
   }
   function fvQR(scr) {
     var card = qrCard(D.qr.root, 330, 'Código QR a la app', 'Escanea y prueba la app', 'e-cycle-tau.vercel.app', 'left:72px;top:1460px;width:936px;height:400px;padding:35px;border-radius:52px;z-index:4');
-    scr.stg.appendChild(card); scr.qr = card.qr;
-    setTimeout(function () { assemble(scr, card.qr); }, 500);
+    scr.stg.appendChild(card); scr.qr = card.qr; scr.qrCard = card;
+    if (scr.m < DEMO) card.style.display = 'none'; else setTimeout(function () { assemble(scr, card.qr); }, 500);
   }
   function phoneTick() {
     screens.forEach(function (s) {
@@ -410,7 +430,8 @@
     lp.st = mo.st === 'educando' ? 'reposo' : mo.st; lp.dim = 1; lp.energy = 1; lp.fade = 'none'; lp.setMask(null); lp.maskDim = 0.38;
     var host = document.createElement('div'), cap = ''; host.className = 'vin';
     var small = { l: 96, b: 80, w: 1000, ey: 28, h: 64, s: 32 };
-    if (f.ch) {
+    if (f.k === 'reposo') { lp.dim = 1; lp.energy = 1; }
+    else if (f.ch) {
       lp.dim = 0.55; lp.energy = 0.7;
       var CH = { cajon: chCajon, canal: chCanal, metas: chMetas, actores: chActores, bench: chBench }[f.ch];
       host.innerHTML = '<div class="fch" style="left:' + (f.x || 96) + 'px;top:' + (f.y || 300) + 'px">' + CH() + '</div>';
@@ -521,7 +542,7 @@
       $('prev').onclick = function () { present(cur - 1); }; $('next').onclick = function () { present(cur + 1); };
       $('hud').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.mo') : null; if (b) present(+b.getAttribute('data-i')); });
       if ($('var')) $('var').onclick = function () { screens.forEach(function (s) { if (s.kind === 'fh') { s.v = s.v % 3 + 1; $('vn').textContent = s.v; if (secOf(cur) === 0) fhMoment(s, cur, false); } }); };
-      if ($('reqr')) $('reqr').onclick = function () { screens.forEach(function (s) { if (s.qr) assemble(s, s.qr); }); };
+      if ($('reqr')) $('reqr').onclick = function () { screens.forEach(function (s) { if (s.qr && s.qrCard.style.display !== 'none') assemble(s, s.qr); }); };
       if ($('key')) $('key').onclick = function () { var k = prompt('Clave del presentador (6 dígitos)'); if (k) { clave = k.trim(); try { localStorage.setItem('ecDefClave', clave); } catch (e) { } fijar(cur); } };
       document.addEventListener('keydown', function (e) {
         if (/^(ArrowRight|PageDown| |Enter)$/.test(e.key) && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); present(cur + 1); }
