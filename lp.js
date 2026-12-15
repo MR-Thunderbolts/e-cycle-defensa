@@ -11,6 +11,9 @@
     return 'rgb(' + ((p[0] + (q[0] - p[0]) * f) | 0) + ',' + ((p[1] + (q[1] - p[1]) * f) | 0) + ',' + ((p[2] + (q[2] - p[2]) * f) | 0) + ')';
   }
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function vn(x, y) { var i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    var a = hash(i * 57 + j * 131), b = hash((i + 1) * 57 + j * 131), cc = hash(i * 57 + (j + 1) * 131), dd = hash((i + 1) * 57 + (j + 1) * 131);
+    return a + (b - a) * fx + (cc - a) * fy + (a - b - cc + dd) * fx * fy; }
   function inout(x) { return x < 0 ? 0 : x > 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function smooth(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   /** Cuadrado redondeado con arcTo (ctx.roundRect no existe en Chrome 69). */
@@ -48,8 +51,19 @@
   };
   /** fn(cols, rows) → Float32Array con -1 donde manda el campo y 0..1 donde la celda se fija (números, gráficos). */
   LP.prototype.setMask = function (fn) {
-    this.maskFn = fn || null;
-    this.mask = fn ? fn(this.cols, this.rows) : null;
+    var nu = fn ? fn(this.cols, this.rows) : null, c = this.cols, r = this.rows, n = c * r;
+    /* Reorganización líquida: cada celda pasa de la máscara anterior a la nueva cuando la alcanza un frente de ruido,
+       así las cifras y diagramas se arman (y se desarman) sin cortes, dentro de la misma lámina. */
+    if (fn !== this.maskFn || !this.mdel || this.mdel.length !== n) {
+      this.prev = this.mask && this.mask.length === n ? this.mask : (this.prev && this.prev.length === n ? this.prev : null);
+      var sd = Math.random() * 40, ox = 0.2 + 0.6 * hash(sd), oy = 0.2 + 0.6 * hash(sd + 1), d = new Float32Array(n);
+      for (var i = 0; i < n; i++) {
+        var u = (i % c) / c, v = Math.floor(i / c) / r, w = vn(u * 5 + sd, v * 5 - sd);
+        d[i] = Math.sqrt((u - ox) * (u - ox) + (v - oy) * (v - oy) * 0.6) * 1.5 + w * 0.5;
+      }
+      this.mdel = d; this.mt0 = this.tl || 0;
+    }
+    this.maskFn = fn || null; this.mask = nu;
   };
   LP.blank = function (c, r) { var m = new Float32Array(c * r); for (var i = 0; i < m.length; i++) m[i] = -1; return m; };
   /** Escribe texto en la máscara, centrado en (cx, cy) en celdas, con escala entera. */
@@ -103,10 +117,14 @@
   LP.prototype.frame = function (t, dt) {
     var x = this.ctx, c = this.cs, k = 1 - Math.exp(-dt / (this.st === 'trazando' ? 0.7 : 0.35)), EW = this.energy, m = this.mask;
     x.fillStyle = '#121212'; x.fillRect(0, 0, this.W, this.H);
+    this.tl = t; var mT = t - (this.mt0 || 0), pv = this.prev, md = this.mdel;
+    if (pv && md && mT > 2.2) pv = this.prev = null;
     for (var r = 0; r < this.rows; r++) for (var q = 0; q < this.cols; q++) {
       var i = r * this.cols + q, u = (q + 0.5) / this.cols, v = (r + 0.5) * c / this.W, f;
       var mk = m ? m[i] : -1;
-      if (mk >= 0) f = mk;
+      if (md && md.length === this.lum.length && mT < md[i]) mk = pv ? pv[i] : -1; // aún no llega el frente
+      if (mk >= 2) { var w = Math.sin(6.2832 * (t * 0.45 - (mk - 2) * 2)); f = 0.3 + 0.62 * Math.pow(Math.max(0, w), 3); } // cadena: la energía la recorre
+      else if (mk >= 0) f = mk > 0.5 ? mk * (0.92 + 0.08 * Math.sin(t * 1.3 + q * 0.31 + r * 0.23)) : mk;
       else {
         f = this.field(u, v, t); f = Math.max(0, Math.min(1, (f - 0.12) / 0.88));
         if (m) f *= this.maskDim;
@@ -115,6 +133,7 @@
       this.lum[i] += (f * 5 - this.lum[i]) * k;
       var l = this.lum[i], e = EW * (0.5 + 0.5 * Math.sin(q * 0.42 + r * 0.27 - t * 1.1 + Math.sin(t * 0.23 + r * 0.15) * 1.6));
       if (mk < 0 && this.fade === 'center') e *= 0.6;
+      if (mk >= 0 && mk < 2) e *= 0.5;
       var s = c * 0.9 * Math.min(1, 0.4 + 0.22 * e + 0.38 * Math.min(1, l / 5 * 1.25));
       x.fillStyle = col(Math.max(l, e * 0.55));
       if (this.lite) x.fillRect(q * c + (c - s) / 2, r * c + (c - s) / 2, s, s);

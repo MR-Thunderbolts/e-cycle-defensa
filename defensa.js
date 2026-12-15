@@ -212,11 +212,6 @@
     [].forEach.call(g.querySelectorAll('.pcv'), function (h, i) { mini(h, P[i][0], 12); });
     return g;
   }
-  function proceso() { // lo que se investigó antes del giro (Doble Diamante, primer diamante)
-    var P = [['01', 'Encuesta', '12 personas'], ['02', 'Terreno', 'La Florida'], ['03', 'Municipalidad', 'entrevista'], ['04', 'Mapa de actores', 'quién hace qué'], ['05', 'Benchmark', 'casos y software REP'], ['06', 'Testeo', '2 ciclos con usuarios']];
-    return '<div class="proc">' + P.map(function (p, i) { return '<div class="pp rvv" style="animation-delay:' + (0.2 + i * 0.22) + 's"><i>' + p[0] + '</i><b>' + p[1] + '</b><span>' + p[2] + '</span></div>'; }).join('') + '</div>' +
-      '<span class="tag" style="left:96px;top:196px;color:#1DE9B6;border-color:#0c4d40">EL PROCESO · DOBLE DIAMANTE</span>';
-  }
   function chartInversion() {
     var max = 6.6, rows = F.inversion.map(function (r, i) {
       var w = Math.max(6, r[1] / max * 470);
@@ -316,106 +311,124 @@
   function smooth01(v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
   function T(x, y, t, sz, fill, anchor, w, dl) { return '<text class="lt" x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="' + (fill || '#c5cbc8') + '" font-weight="' + (w || 400) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + ' style="animation-delay:' + (dl || 1.2) + 's">' + t + '</text>'; }
   var SRC = '#7f8985';
-  function chNum(str, W) { // número grande hecho de celdas (fuente de píxeles del Liquid Pixel)
-    var w = LP.textWidth(str), c = w + 2, r = 9, m = LP.text(LP.blank(c, r), c, r, str, c / 2, r / 2, 1), cs = W / c, b = '';
-    for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) b += sq(x * cs, y * cs, cs * 0.86, m[y * c + x] > 0 ? '#1DE9B6' : '#152320', m[y * c + x] > 0 ? ldl(x * 1.5, y * 1.5, 3) : (0.1 + hash(x * 7 + y) * 0.5).toFixed(2));
-    return svgWrap(W, r * cs, b);
-  }
-  function chCajon(nc, s) { // 12 personas de la encuesta: 7 lo guardan en un cajón
-    nc = nc || 6; s = s || 150; var b = '', g = Math.round(s * 0.17), nr = Math.ceil(12 / nc), y = nr * (s + g);
-    for (var i = 0; i < 12; i++) { var c = i % nc, r = Math.floor(i / nc), on = i < 7; b += sq(c * (s + g), r * (s + g), s, on ? '#1DE9B6' : '#1a2a26', ldl(c * 6, r * 6, 1)); }
-    b += T(0, y + 50, '7 de 12 personas guardan', 38, '#F5F4EB', '', 700, 1.6) + T(0, y + 96, 'el aparato que ya no usan.', 38, '#F5F4EB', '', 700, 1.7);
-    b += T(0, y + 146, 'Encuesta exploratoria propia (2025, n = 12).', 24, SRC, '', 400, 1.8);
-    return svgWrap(nc * (s + g), y + 160, b);
-  }
-  function chCanal() { // waffle de 100 celdas: de dónde vino lo recolectado en 2017
-    var b = '', s = 40, g = 8, cols = 20;
-    for (var i = 0; i < 100; i++) {
-      var c = i % cols, r = Math.floor(i / cols), k = i < 94 ? '#0c4d40' : i < 99 ? '#1DE9B6' : (i < 99.5 ? '#1DE9B6' : '#2a3431');
-      if (i === 99) k = '#3a4a45';
-      b += sq(c * (s + g), r * (s + g), s, k, ldl(c * 2, r * 2, 4));
-    }
-    var y0 = 5 * (s + g) + 20;
-    b += '<rect class="lc" x="0" y="' + (y0 + 6) + '" width="26" height="26" rx="6" fill="#0c4d40" style="animation-delay:1.4s"/>' + T(40, y0 + 28, '94 % · convenios con empresas', 28, '#c5cbc8', '', 400, 1.4);
-    b += '<rect class="lc" x="560" y="' + (y0 + 6) + '" width="26" height="26" rx="6" fill="#1DE9B6" style="animation-delay:1.6s"/>' + T(600, y0 + 28, '5,5 % · entrega directa y puntos verdes', 28, '#F5F4EB', '', 700, 1.6);
-    b += T(0, y0 + 76, 'Origen de las 5.677 t recolectadas en Chile en 2017. Los hogares están dentro del 5,5 % (proxy, no solo hogares).', 22, SRC, '', 400, 1.8);
-    b += T(0, y0 + 106, 'Fuente: MMA, Fundación Chile y E2BIZ (2019).', 22, SRC, '', 400, 1.9);
-    return svgWrap(cols * (s + g), y0 + 120, b);
-  }
-  function chMetas() { // metas generales del DS 22, en columnas de celdas
-    var M4 = [['Año 1', 3], ['Año 2', 5], ['Año 5', 16], ['Año 10', 45]], b = '', s = 30, g = 6, colW = 4, H = 15, x = 0;
-    M4.forEach(function (m, j) {
-      var n = Math.max(1, Math.round(m[1] / 45 * H));
-      for (var r = 0; r < n; r++) for (var c = 0; c < colW; c++) b += sq(x + c * (s + g), (H - 1 - r) * (s + g), s, j === 3 ? '#1DE9B6' : j === 2 ? '#19B99A' : '#0c8b6f', (0.2 + j * 0.35 + r * 0.06 + fbm(c + j, r * 0.4) * 0.4).toFixed(2));
-      b += T(x, H * (s + g) + 44, m[0], 26, '#9aa39f', '', 400, 1.2 + j * 0.3) + T(x, (H - n) * (s + g) - 18, m[1] + ' %', 40, '#F5F4EB', '', 800, 1.4 + j * 0.3);
-      x += colW * (s + g) + 70;
+  /* ---------- Gráficas hechas con la grilla del Liquid Pixel ----------
+     Las cifras y diagramas no van en un contenedor encima: son las mismas celdas del fondo, fijadas por la máscara.
+     Al cambiar de momento la grilla se reorganiza con un frente líquido (lp.js · setMask); la gota queda para el cambio de sección.
+     Los rótulos van en cards semitransparentes (.gl), como el panel de la vista previa del Liquid Pixel. */
+  function GG(scr) { var c = scr.lp.cols, cs = scr.N[0] / c; return { c: c, r: Math.ceil(scr.N[1] / cs), cs: cs }; }
+  function gmask(lp, draw) {
+    lp.setMask(function (c, r) {
+      var m = LP.blank(c, r);
+      draw(function (q, y, v) { q = Math.round(q); y = Math.round(y); if (q >= 0 && q < c && y >= 0 && y < r && (m[y * c + q] < 2 || v >= 2)) m[y * c + q] = v; }, c, r);
+      return m;
     });
-    b += T(0, H * (s + g) + 92, 'Meta general de recolección del DS 22/2025. Rige desde mayo de 2028.', 24, SRC, '', 400, 2.4);
-    return svgWrap(x, H * (s + g) + 104, b);
   }
-  function chActores() { // del cajón al valorizador, y quién necesita el dato
-    function node(x, y, w, t, sub, hi, dl) {
-      return '<g class="lt" style="animation-delay:' + dl + 's"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="112" rx="26" fill="' + (hi ? 'rgba(29,233,182,.14)' : 'rgba(18,18,18,.8)') + '" stroke="' + (hi ? '#1DE9B6' : '#2c3a36') + '" stroke-width="3"/>' +
-        '<text x="' + (x + w / 2) + '" y="' + (y + 50) + '" font-size="32" font-weight="800" fill="#F5F4EB" text-anchor="middle">' + t + '</text><text x="' + (x + w / 2) + '" y="' + (y + 86) + '" font-size="22" fill="#9aa39f" text-anchor="middle">' + sub + '</text></g>';
+  /** Cadena de celdas por una polilínea (en celdas). La fase (0..1) hace que la energía la recorra. */
+  function gline(put, pts, ph0, span) {
+    var L = 0, i, segs = [];
+    for (i = 0; i < pts.length - 1; i++) { var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.sqrt(dx * dx + dy * dy); segs.push(l); L += l; }
+    var acc = 0;
+    for (i = 0; i < segs.length; i++) {
+      var n = Math.max(1, Math.ceil(segs[i] * 2));
+      for (var j = 0; j <= n; j++) { var f = j / n, s = (acc + segs[i] * f) / (L || 1); put(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, 2 + ((ph0 || 0) + s * (span || 1)) % 1 * 0.999); }
+      acc += segs[i];
     }
-    function flowLine(d, col, dash, dl) { return '<path class="' + (dash ? 'lt' : 'lf') + '" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"' + (dash ? ' stroke-dasharray="2 16"' : ' stroke-dasharray="1400" stroke-dashoffset="1400"') + ' style="animation-delay:' + dl + 's"/>'; }
-    var b = '', y1 = 330;
-    b += node(0, y1, 250, 'Hogar', 'el aparato en el cajón', 0, 0.2) + node(340, y1, 250, 'e-cycle', 'clasifica · traza · educa', 1, 0.5) + node(680, y1, 280, 'Operador', 'Pañiwe (objetivo)', 0, 0.8) + node(1050, y1, 280, 'Valorizador', 'Midas · Chilenter', 0, 1.1);
-    b += node(650, 40, 340, 'Sistema de gestión', 'TRAEE (GRANSIC)', 0, 1.4) + node(1050, 40, 280, 'Productores', 'obligados por la REP', 0, 1.6) + node(340, 620, 250, 'Municipalidad', 'La Florida · puntos', 0, 1.8);
-    chain([[256, 386], [334, 386]], 14, 8, 0.7, 2.2); chain([[596, 386], [674, 386]], 14, 8, 1.0, 2.2); chain([[966, 386], [1044, 386]], 14, 8, 1.3, 2.2);
-    chain(bez([465, 324], [465, 180], [560, 96], [644, 96], 14), 14, 10, 2.2, 1.6);
-    chain([[465, 614], [465, 448]], 12, 12, 2.0, 0.9);
-    b += flowLine('M1050 96 H990', '#f2a65a', 1, 1.8) + flowLine('M820 152 V330', '#f2a65a', 1, 1.9);
-    b += T(1000, 262, '$ financia', 22, '#f2a65a', 'middle', 700, 2.0) + T(560, 170, 'el dato trazado', 22, '#1DE9B6', '', 700, 2.4);
-    b += T(0, 800, 'Mapa de actores de la investigación. e-cycle opera entre el hogar y el operador. Sin contacto con Pañiwe ni TRAEE.', 22, SRC, '', 400, 2.6);
-    return svgWrap(1330, 812, b);
   }
-  function chLinea() { // del decreto a la meta: la fecha que obliga
-    var P = [['17 jul 2025', 'Se firma el DS 22', 0], ['7 may 2026', 'Se publica en el Diario Oficial', 1], ['feb–jul 2026', 'Piloto TRAEE y Pañiwe en La Florida', 1], ['mayo 2028', 'Las metas se vuelven exigibles', 2]];
-    var W = 1500, y = 200, b = '', xs = [60, 470, 880, 1340];
-    chain([[60, y], [1340, y]], 18, 10, 0.3, 1.4);
-    P.forEach(function (p, i) {
-      var big = p[2] === 2, s = big ? 64 : 44;
-      for (var a = 0; a < 2; a++) for (var c = 0; c < 2; c++) sq(xs[i] - s + c * (s + 6) - 3, y - s + a * (s + 6) - 3, s, big ? '#1DE9B6' : '#19B99A', (0.4 + i * 0.45 + (a + c) * 0.08).toFixed(2));
-      b += T(xs[i] - (big ? 70 : 50), y - 100 - (big ? 20 : 0), p[0], big ? 44 : 32, big ? '#1DE9B6' : '#F5F4EB', '', 800, 0.8 + i * 0.45);
-      b += T(xs[i] - (big ? 70 : 50), y + 120, p[1], 26, '#c5cbc8', '', 400, 1 + i * 0.45);
+  var GD = 0; // retardo base de los rótulos (más largo si llegan con la gota)
+  function chip(g, q, y, html, o) {
+    o = o || {}; var dl = GD + (o.d || 0.9);
+    var st = 'left:' + Math.round(q * g.cs) + 'px;top:' + Math.round(y * g.cs) + 'px;animation-delay:' + dl.toFixed(2) + 's;' + (o.s || '');
+    return '<div class="gl' + (o.c ? ' ' + o.c : '') + '" style="' + st + '">' + html + '</div>';
+  }
+  function dot(c) { return '<i class="d" style="background:' + c + '"></i>'; }
+  function gNum(scr, s, cy) { // cifra grande con la fuente de píxeles, en la grilla
+    var g = GG(scr), w = LP.textWidth(s), sc = Math.max(1, Math.min(Math.floor((g.c - 2) / w), 3));
+    scr.lp.setMask(function (c, r) { return LP.text(LP.blank(c, r), c, r, s, c / 2, cy, sc); });
+  }
+  function gCajon(scr) { // 12 personas de la encuesta: 7 guardan el aparato
+    var g = GG(scr), q0 = Math.round((g.c - 11) / 2), y0 = 11;
+    gmask(scr.lp, function (put) {
+      for (var i = 0; i < 12; i++) { var x = q0 + (i % 4) * 3, y = y0 + Math.floor(i / 4) * 3, v = i < 7 ? 1 : 0.3; put(x, y, v); put(x + 1, y, v); put(x, y + 1, v); put(x + 1, y + 1, v); }
     });
-    b += T(0, y + 220, 'Fuentes: Diario Oficial (DS 22/2025) y Oyarzún (2026). e-cycle no participó en el piloto.', 22, SRC, '', 400, 2.6);
-    return svgWrap(W, y + 236, b);
+    return chip(g, q0 - 0.4, y0 + 8.6, '<b>7 de 12 personas</b> guardan el aparato<br>que ya no usan.<small>Encuesta exploratoria propia (2025, n = 12).</small>', { c: 'big' });
   }
-  function chPasos() { // los 7 pasos del recorrido: lo que existe y lo que se simula
-    var P = ['Declarado', 'Entregado', 'Retirado', 'Recibido y pesado', 'En lote', 'Valorizador', 'Reporte REP'], W = 1700, y = 180, b = '', st = 230;
-    chain([[80, y], [80 + 6 * st, y]], 16, 10, 0.3, 1.2);
-    P.forEach(function (p, i) {
-      var real = i < 2, x0 = 80 + i * st, s = 34;
-      for (var a = 0; a < 3; a++) for (var c = 0; c < 3; c++) if (real || (a + c) % 2 === 0) sq(x0 - 52 + c * (s + 2), y - 52 + a * (s + 2), s, real ? '#1DE9B6' : '#0c8b6f', (0.4 + i * 0.3 + (a + c) * 0.05).toFixed(2));
-      b += T(x0, y + 100, (i + 1) + '. ' + p, 26, real ? '#F5F4EB' : '#c5cbc8', 'middle', real ? 800 : 500, 0.8 + i * 0.3);
-      b += T(x0, y + 136, real ? 'existe hoy' : 'simulado', 22, real ? '#1DE9B6' : '#f2a65a', 'middle', 700, 1 + i * 0.3);
+  function gCanal(scr) { // de dónde vino lo recolectado en 2017: 100 celdas
+    var g = GG(scr), q0 = 3, y0 = 7;
+    gmask(scr.lp, function (put) { for (var i = 0; i < 100; i++) put(q0 + i % 20, y0 + Math.floor(i / 20), i < 94 ? 0.5 : i < 99 ? 1 : 0.75); });
+    return chip(g, 25, 7, dot('#0c8b6f') + '94 % · convenios con empresas', { d: 1 }) + chip(g, 25, 9, dot('#1DE9B6') + '<b>5,5 % · entrega directa y puntos verdes</b>', { d: 1.15 }) +
+      chip(g, q0, 13.2, 'Cada celda: 1 % de las 5.677 t recolectadas en Chile en 2017. Los hogares están dentro del 5,5 % (proxy, no solo hogares).<small>MMA, Fundación Chile y E2BIZ (2019).</small>', { c: 'src', d: 1.4, s: 'width:' + Math.round(20 * g.cs) + 'px' });
+  }
+  function gLinea(scr) { // del decreto a la meta
+    var g = GG(scr), y = 12, P = [[5, '17 jul 2025', 'Se firma el DS 22'], [16, '7 may 2026', 'Se publica en el Diario Oficial'], [27, 'feb–jul 2026', 'Piloto TRAEE y Pañiwe en La Florida'], [38, 'mayo 2028', 'Las metas se vuelven exigibles']], h = '';
+    gmask(scr.lp, function (put) {
+      gline(put, [[3, y], [41, y]], 0, 1.5);
+      P.forEach(function (p, i) { var big = i === 3, k = big ? 1 : 0; for (var a = -k; a <= 1; a++) for (var b = -k; b <= 1; b++) put(p[0] + b - (big ? 0 : 0.5), y + a - (big ? 0 : 0.5), big ? 1 : 0.85); });
     });
-    b += T(0, y + 230, 'Backend de prueba: los pasos 1 y 2 quedan registrados; del 3 al 7 los haría el operador (proyección).', 24, SRC, '', 400, 3);
-    return svgWrap(W, y + 246, b);
+    P.forEach(function (p, i) { h += chip(g, p[0], y - 3.2, '<b>' + p[1] + '</b>', { c: 'ctr' + (i === 3 ? ' hi' : ''), d: 0.8 + i * 0.25 }) + chip(g, p[0], y + 3.2, p[2], { c: 'ctr', d: 0.95 + i * 0.25 }); });
+    return h + chip(g, 3, 19.5, 'Fuentes: Diario Oficial (DS 22/2025) y Oyarzún (2026). e-cycle no participó en el piloto.', { c: 'src', d: 1.9 });
   }
-  function chContenedor() { // lo que se vio en terreno: un punto de RAEE con cualquier residuo
-    var b = '', s = 64, g = 10, n = 8;
-    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-      var h = hash(r * 17 + c * 5 + 3), raee = h < 0.38;
-      sq(c * (s + g), r * (s + g) + 40, s, raee ? '#19B99A' : (h < 0.62 ? '#3a4a45' : h < 0.82 ? '#2a3431' : '#0c4d40'), ldl(c * 3, r * 3, 9));
-    }
-    b += '<rect class="lt" x="-14" y="26" width="' + (n * (s + g) + 18) + '" height="' + (n * (s + g) + 18) + '" rx="28" fill="none" stroke="#2c3a36" stroke-width="4" style="animation-delay:.2s"/>';
-    var y = n * (s + g) + 110;
-    b += T(0, y, 'En el punto de RAEE', 40, '#F5F4EB', '', 800, 1.6) + T(0, y + 50, 'termina cualquier residuo.', 40, '#F5F4EB', '', 800, 1.7);
-    b += T(0, y + 100, 'Relato en la junta de vecinos, terreno en La Florida (20/10/2026).', 22, SRC, '', 400, 1.9);
-    return svgWrap(n * (s + g), y + 116, b);
+  function gActores(scr) { // el mapa de actores de la Memoria (Fig. 2.2): anillos de proximidad y sectores
+    var g = GG(scr), cx = 30.5, cy = 13.6, R = [3.4, 6.6, 9.8], h = '';
+    var N = [['Hogar · vecinos', 0, 150, 'ok'], ['Comercios del canje', 1, 150, 'proj'], ['Reciclapp', 2, 150, 'ref'], ['Pañiwe', 0, 30, 'warn'], ['Midas Chile', 1, -12, 'ref'], ['Chilenter', 1, 32, 'ref'], ['Recicladores de base', 1, 62, 'ref'], ['ReSimple · envases', 2, 62, 'ref'],
+      ['Municipalidad La Florida', 0, 270, 'ok'], ['TRAEE', 1, 335, 'ref'], ['Productores obligados', 2, 298, 'ref'], ['MMA · SMA', 2, 242, 'ref']];
+    var CL = { ok: '#1DE9B6', warn: '#F29B38', ref: '#8E9492', proj: '#8E9492' }, LV2 = { ok: 1, warn: 0.8, ref: 0.62, proj: 0.5 };
+    function P(r, a) { a = a * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+    gmask(scr.lp, function (put, c, r) {
+      for (var y = 0; y < r; y++) for (var q = 0; q < c; q++) {
+        var d = Math.sqrt((q + 0.5 - cx) * (q + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy));
+        if (d < 1.7) put(q, y, 0.95);
+        else if (Math.abs(d - R[0]) < 0.5) put(q, y, 0.46); else if (Math.abs(d - R[1]) < 0.5) put(q, y, 0.38); else if (Math.abs(d - R[2]) < 0.5) put(q, y, 0.3);
+        else if (d < R[0]) put(q, y, 0.2); else if (d < R[1]) put(q, y, 0.12); else if (d < R[2]) put(q, y, 0.06);
+      }
+      [90, -30, 210].forEach(function (a, i) { var p0 = P(1.8, a), p1 = P(R[2], a); gline(put, [[p0[0] - 0.5, p0[1] - 0.5], [p1[0] - 0.5, p1[1] - 0.5]], i * 0.33, 0.6); });
+      N.forEach(function (n) { if (n[1] === 0) { var p = P(R[0], n[2]); gline(put, [[cx - 0.5, cy - 0.5], [p[0] - 0.5, p[1] - 0.5]], 0.5, 0.4); } });
+      N.forEach(function (n) { var p = P(R[n[1]], n[2]); put(p[0] - 0.5, p[1] - 0.5, LV2[n[3]]); });
+    });
+    h += chip(g, cx, cy, 'Aparato<br>en desuso', { c: 'ctr core', d: 0.6 });
+    N.forEach(function (n, i) { var p = P(R[n[1]], n[2]), left = n[2] > 95 && n[2] < 265; h += chip(g, p[0] + (left ? -0.7 : 0.7), p[1], dot(CL[n[3]]) + n[0], { c: (left ? 'rm' : 'lm') + (n[3] === 'proj' ? ' proj' : '') + (n[3] === 'ok' ? ' ok' : ''), d: 0.9 + n[1] * 0.3 + i * 0.03 }); });
+    ['DIRECTO', 'CADENA', 'SISTEMA'].forEach(function (t, k) { h += chip(g, cx, cy - R[k] + 0.9, t, { c: 'ctr ey', d: 0.7 + k * 0.2 }); });
+    h += chip(g, 15.5, 5.6, 'CIUDADANÍA Y COMERCIO', { c: 'ey', d: 1.2 }) + chip(g, 43.4, 4.2, 'OPERACIÓN Y VALORIZACIÓN', { c: 'rm ey', d: 1.2 }) + chip(g, cx, 24.3, 'ESTADO Y SISTEMA DE GESTIÓN', { c: 'ctr ey', d: 1.2 });
+    h += chip(g, 2.2, 15.5, dot('#1DE9B6') + 'Contacto aplicado<br>' + dot('#F29B38') + 'Contactado, sin respuesta<br>' + dot('#8E9492') + 'Referencia<br><i class="d dsh"></i>Proyección', { c: 'leg', d: 1.6 });
+    return h + chip(g, 2.2, 21.4, 'e-cycle opera en el anillo directo, entre el hogar y el operador.<br>Sin contacto con Pañiwe ni TRAEE. Memoria, Fig. 2.2.', { c: 'src', d: 1.8 });
   }
-  function chBench() { // posicionamiento según información pública revisada
-    var W = 1100, H = 640, b = '';
-    for (var gx = 0; gx < 22; gx++) for (var gy = 0; gy < 13; gy++) b += sq(gx * 50 + 9, gy * 50 + 9, 32, (gx >= 11 && gy < 6) ? '#0f2e28' : '#151a19', ldl(gx, gy, 7));
-    b += '<line class="lt" x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#2c3a36" stroke-width="3" style="animation-delay:.6s"/><line class="lt" x1="' + (W / 2) + '" y1="0" x2="' + (W / 2) + '" y2="' + H + '" stroke="#2c3a36" stroke-width="3" style="animation-delay:.6s"/>';
-    function pt(x, y, t, hi, dl) { return '<g class="lt" style="animation-delay:' + dl + 's"><rect x="' + (x - 13) + '" y="' + (y - 13) + '" width="26" height="26" rx="7" fill="' + (hi ? '#1DE9B6' : '#9aa39f') + '"/><text x="' + (x + 24) + '" y="' + (y + 9) + '" font-size="' + (hi ? 34 : 26) + '" font-weight="' + (hi ? 800 : 600) + '" fill="' + (hi ? '#1DE9B6' : '#c5cbc8') + '">' + t + '</text></g>'; }
-    b += pt(810, 470, 'Reciclapp', 0, 1.0) + pt(160, 150, 'ReBits', 0, 1.2) + pt(210, 230, 'New Hope Ecotech', 0, 1.35) + pt(330, 400, 'Rubicon (EE. UU.)', 0, 1.5) + pt(840, 120, 'e-cycle (propuesta)', 1, 1.9);
-    b += T(W, H + 46, 'Pensado para el hogar →', 24, '#9aa39f', 'end', 600, 0.9) + '<text class="lt" transform="translate(-26 ' + H + ') rotate(-90)" font-size="24" fill="#9aa39f" font-weight="600" style="animation-delay:.9s">Dato trazable para cumplir la REP →</text>';
-    b += T(0, H + 92, 'Benchmark: lectura del autor sobre información pública (Anexo A). e-cycle aparece como propuesta, sin validar con operadores.', 22, SRC, '', 400, 2.2);
-    return svgWrap(W, H + 104, b);
+  function gBench(scr) { // posicionamiento según información pública (Anexo A)
+    var g = GG(scr), x0 = 15, x1 = 41, y0 = 4, y1 = 21, mx = 28, my = 12.5, h = '';
+    var P = [['e-cycle (propuesta)', 32, 6, 1], ['Reciclapp', 33, 18, 0], ['ReBits', 18, 6, 0], ['New Hope Ecotech', 20, 9, 0], ['Rubicon (EE. UU.)', 23, 16, 0]];
+    gmask(scr.lp, function (put) {
+      for (var y = y0; y <= y1; y++) for (var q = x0; q <= x1; q++) put(q, y, q > mx && y < my ? 0.16 : 0.05);
+      gline(put, [[x0, my], [x1, my]], 0, 1); gline(put, [[mx, y1], [mx, y0]], 0.5, 1);
+      P.forEach(function (p) { put(p[1], p[2], p[3] ? 1 : 0.7); if (p[3]) { put(p[1] + 1, p[2], 1); put(p[1], p[2] + 1, 1); put(p[1] + 1, p[2] + 1, 1); } });
+    });
+    P.forEach(function (p, i) { h += chip(g, p[1] + (p[3] ? 2.4 : 1.4), p[2] + (p[3] ? 1 : 0.5), p[0], { c: 'lm' + (p[3] ? ' hi' : ''), d: 1 + i * 0.15 }); });
+    h += chip(g, x1 + 1, my + 1.2, 'Pensado para el hogar →', { c: 'rm ey', d: 0.8 }) + chip(g, mx + 0.5, y0 - 0.4, '↑ Dato trazable para cumplir la REP', { c: 'ey', d: 0.8 });
+    return h + chip(g, x0, y1 + 1.4, 'Lectura del autor sobre información pública (Anexo A). e-cycle aparece como propuesta, sin validar con operadores.', { c: 'src', d: 1.8 });
+  }
+  function gPasos(scr) { // los 7 pasos del recorrido
+    var g = GG(scr), y = 11, S = ['Declarado', 'Entregado', 'Retirado', 'Recibido<br>y pesado', 'En lote', 'Valorizador', 'Reporte REP'], xs = [4, 10, 16, 22, 28, 34, 40], h = '';
+    gmask(scr.lp, function (put) {
+      gline(put, [[xs[0], y], [xs[6], y]], 0, 1.2);
+      xs.forEach(function (x, i) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (i < 2 || (a + b + 2) % 2 === 0) put(x + b, y + a, i < 2 ? 1 : 0.55); });
+    });
+    xs.forEach(function (x, i) { h += chip(g, x + 0.5, y + 3.4, '<b>' + (i + 1) + '. ' + S[i] + '</b><small class="' + (i < 2 ? 'ok' : 'sim') + '">' + (i < 2 ? 'existe hoy' : 'simulado') + '</small>', { c: 'ctr sm', s: 'top:' + Math.round((y + 2.4) * g.cs) + 'px;-webkit-transform:translateX(-50%);transform:translateX(-50%)', d: 0.9 + i * 0.18 }); });
+    return h + chip(g, 3, 18.5, 'Backend de prueba: los pasos 1 y 2 quedan registrados; del 3 al 7 los haría el operador (proyección).', { c: 'src', d: 2.2 });
+  }
+  function gDiamante(scr) { // Doble Diamante armado con la grilla (deck, momento del giro)
+    var g = GG(scr), cy = 9.2, hh = 4, hw = 8.6, cxs = [11, 29], F = [['01 · Descubrir', 'Encuesta · terreno · benchmark', 0.4], ['02 · Definir', '5 porqués · FODA · requerimientos', 0.55], ['03 · Desarrollar', 'Flujos · sistema de diseño · MVP', 0.75], ['04 · Entregar', 'Focus group · Maze · revisión experta', 1]], h = '';
+    gmask(scr.lp, function (put, c, r) {
+      for (var y = 0; y < r; y++) for (var q = 0; q < c; q++) cxs.forEach(function (cx, k) {
+        var u = Math.abs(q + 0.5 - cx) / hw + Math.abs(y + 0.5 - cy) / hh;
+        if (u <= 1.02) { var half = k * 2 + (q + 0.5 >= cx ? 1 : 0); put(q, y, u > 0.84 ? Math.min(1, F[half][2] + 0.2) : F[half][2] * 0.7); }
+      });
+    });
+    F.forEach(function (f, i) { var cx = cxs[i >> 1] + (i % 2 ? 0.45 : -0.45) * hw; h += chip(g, cx, cy, '<b>' + f[0] + '</b><small>' + f[1] + '</small>', { c: 'ctr sm', d: 0.9 + i * 0.25 }); });
+    return h + chip(g, 20, cy, 'DOBLE DIAMANTE', { c: 'ctr ey hi', d: 0.6 });
+  }
+  /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
+  var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
+  function gEvo(host) {
+    host.innerHTML = '<div class="evo">' + EVO.map(function (e, i) { return '<figure class="' + (i ? '' : 'on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b><small>' + e[2] + '</small></figcaption></figure>'; }).join('') + '</div>';
+    var k = 0, fs = host.querySelectorAll('.evo figure');
+    (function nx() { setTimeout(function () { if (!host.isConnected) return; fs[k].className = ''; k = (k + 1) % fs.length; fs[k].className = 'on'; nx(); }, 4200); })();
   }
 
   /* ---------- deck (proyector, 1600 × 1200) ---------- */
@@ -439,13 +452,14 @@
     swap(lay.querySelector('.txt'), mo.d[0] || mo.d[1] || mo.d[2] ? txt(mo.d, o) : '', first);
     // visual del momento
     var host = document.createElement('div'); host.className = 'vin';
-    if (m === 3) host.innerHTML = proceso();
+    GD = first ? GOTA_T * 0.55 : 0;
+    if (m === 3) { lp.fade = 'none'; lp.dim = 0.5; host.innerHTML = gDiamante(scr); }
     if (m === 4) { principios(host, false); }
     if (m === 5) {
-      var card = qrCard(D.qr.jur, 470, 'Código QR al modo jurado', '', '', 'left:1000px;top:250px;padding:28px;border-radius:44px');
+      var card = qrCard(D.qr.punto, 470, 'Código QR a un punto de La Florida', '', '', 'left:1000px;top:250px;padding:28px;border-radius:44px');
       host.appendChild(card); card.qr.rev = {}; card.qr.draw();
       if (first && !RED) scr.onGota = function (g) { reveal(scr, card.qr, g, card); }; else setTimeout(function () { reveal(scr, card.qr, null, card); }, 100);
-      host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:1000px;top:800px;width:526px;text-align:center">e-cycle-tau.vercel.app/?jurado</div>');
+      host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:1000px;top:800px;width:526px;text-align:center">Dir. de Medio Ambiente · La Florida</div>');
     }
     if (m === 6) host.innerHTML = '<div class="browser rvv" style="left:96px;top:220px;width:900px"><div class="bb"><i></i><i></i><i></i><b>Gestión · operador</b></div><img src="img/ges.jpg" alt="Diseño de Gestión"></div>' +
       '<div class="phone rvv" style="left:1060px;top:190px;width:320px;height:692px;animation-delay:.3s"><div class="vp"><img src="img/con.jpg" alt="Diseño de Conductor"></div></div><span class="tag" style="left:96px;top:166px">PROYECCIÓN · SOLO DISEÑO</span>';
@@ -481,9 +495,10 @@
     }
     var host = document.createElement('div'), t = app ? mo.fa : (fv.t || ['', '', '']); host.className = 'vin';
     var lg = scr.lay.querySelector('.logoS'); if (lg) lg.style.display = m === 0 ? 'none' : '';
-    if (!app && fv.ch === 'cajon') host.innerHTML = '<div class="fch" style="left:96px;top:560px">' + chCajon(3, 210) + '</div>';
-    if (!app && fv.num) { lp.dim = 0.6; host.innerHTML = '<div class="fch" style="left:96px;top:640px">' + chNum(fv.num, 888) + '</div>'; }
-    if (!app && fv.ch === 'contenedor') host.innerHTML = '<div class="fch" style="left:136px;top:520px">' + chContenedor() + '</div>';
+    GD = first ? GOTA_T * 0.55 : 0;
+    if (!app && fv.ch === 'cajon') { lp.dim = 0.6; host.innerHTML = gCajon(scr); }
+    if (!app && fv.num) { lp.dim = 0.6; gNum(scr, fv.num, 16); }
+    if (!app && fv.ch === 'evo') { lp.dim = 0.5; gEvo(host); }
     if (!app && fv.ch === 'principios') { lp.dim = 0.5; var g = principios(host, false); g.className = 'pr col'; }
     swap(scr.lay.querySelector('.txt'), t[0] || t[1] || t[2] ? txt(t, fv.num ? { l: 96, b: 170, w: 888, ey: 40, h: 88, s: 40 } : { l: 96, t: 250, w: 888, ey: 40, h: 96, s: 44 }) : '', first);
     var vis = scr.lay.querySelector('.vis'); if (vis) { stopIn(vis); vis.innerHTML = ''; vis.appendChild(host); artStart(host, first ? GOTA_T * 0.55 : 0); }
@@ -513,8 +528,9 @@
     if (f.k === 'reposo') { lp.dim = 1; lp.energy = 1; if (f.st) lp.st = f.st; }
     else if (f.ch) {
       lp.dim = 0.55; lp.energy = 0.7;
-      var CH = { cajon: chCajon, canal: chCanal, metas: chMetas, actores: chActores, bench: chBench, linea: chLinea, pasos: chPasos }[f.ch];
-      host.innerHTML = '<div class="fch" style="left:' + (f.x || 96) + 'px;top:' + (f.y || 300) + 'px">' + CH() + '</div>';
+      GD = first ? GOTA_T * 0.55 : 0; lp.dim = 0.5;
+      var CH = { canal: gCanal, actores: gActores, bench: gBench, linea: gLinea, pasos: gPasos }[f.ch];
+      host.innerHTML = CH(scr);
       cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
     }
     else if (f.k === 'dato') {
