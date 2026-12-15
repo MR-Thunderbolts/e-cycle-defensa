@@ -218,6 +218,11 @@
     [].forEach.call(g.querySelectorAll('.pcv'), function (h, i) { mini(h, P[i][0], 12); });
     return g;
   }
+  function proceso() { // lo que se investigó antes del giro (Doble Diamante, primer diamante)
+    var P = [['01', 'Encuesta', '12 personas'], ['02', 'Terreno', 'La Florida'], ['03', 'Municipalidad', 'entrevista'], ['04', 'Mapa de actores', 'quién hace qué'], ['05', 'Benchmark', 'casos y software REP'], ['06', 'Testeo', '2 ciclos con usuarios']];
+    return '<div class="proc">' + P.map(function (p, i) { return '<div class="pp rvv" style="animation-delay:' + (0.2 + i * 0.22) + 's"><i>' + p[0] + '</i><b>' + p[1] + '</b><span>' + p[2] + '</span></div>'; }).join('') + '</div>' +
+      '<span class="tag" style="left:96px;top:196px;color:#1DE9B6;border-color:#0c4d40">EL PROCESO · DOBLE DIAMANTE</span>';
+  }
   function chartInversion() {
     var max = 6.6, rows = F.inversion.map(function (r, i) {
       var w = Math.max(6, r[1] / max * 470);
@@ -269,6 +274,71 @@
     });
   }
 
+  /* ---------- gráficas y diagramas de la Flip de branding: hechas de celdas que se encienden en un frente líquido ---------- */
+  function ldl(x, y, sd) { return (0.15 + fbm(x * 0.16 + sd, y * 0.16 - sd) * 1.5 + (x + y) * 0.012).toFixed(2); }
+  function sq(x, y, s, fill, dl, extra) { return '<rect class="lc" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + s.toFixed(1) + '" rx="' + (s * 0.24).toFixed(1) + '" fill="' + fill + '" style="animation-delay:' + dl + 's"' + (extra || '') + '/>'; }
+  function svgWrap(W, H, body) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="display:block;overflow:visible">' + body + '</svg>'; }
+  function T(x, y, t, sz, fill, anchor, w, dl) { return '<text class="lt" x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="' + (fill || '#c5cbc8') + '" font-weight="' + (w || 400) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + ' style="animation-delay:' + (dl || 1.2) + 's">' + t + '</text>'; }
+  var SRC = '#7f8985';
+  function chCajon() { // 12 personas de la encuesta: 7 lo guardan en un cajón
+    var b = '', s = 150, g = 26;
+    for (var i = 0; i < 12; i++) { var c = i % 6, r = Math.floor(i / 6), on = i < 7; b += sq(c * (s + g), r * (s + g), s, on ? '#1DE9B6' : '#1a2a26', ldl(c * 6, r * 6, 1)); }
+    b += T(0, 2 * (s + g) + 50, '7 de 12 personas guardan el aparato que ya no usan', 34, '#F5F4EB', '', 700, 1.6);
+    b += T(0, 2 * (s + g) + 96, 'Encuesta exploratoria propia (2025, n = 12). Orienta, no representa a la población.', 24, SRC, '', 400, 1.8);
+    return svgWrap(6 * (s + g), 2 * (s + g) + 110, b);
+  }
+  function chCanal() { // waffle de 100 celdas: de dónde vino lo recolectado en 2017
+    var b = '', s = 40, g = 8, cols = 20;
+    for (var i = 0; i < 100; i++) {
+      var c = i % cols, r = Math.floor(i / cols), k = i < 94 ? '#0c4d40' : i < 99 ? '#1DE9B6' : (i < 99.5 ? '#1DE9B6' : '#2a3431');
+      if (i === 99) k = '#3a4a45';
+      b += sq(c * (s + g), r * (s + g), s, k, ldl(c * 2, r * 2, 4));
+    }
+    var y0 = 5 * (s + g) + 20;
+    b += '<rect class="lc" x="0" y="' + (y0 + 6) + '" width="26" height="26" rx="6" fill="#0c4d40" style="animation-delay:1.4s"/>' + T(40, y0 + 28, '94 % · convenios con empresas', 28, '#c5cbc8', '', 400, 1.4);
+    b += '<rect class="lc" x="560" y="' + (y0 + 6) + '" width="26" height="26" rx="6" fill="#1DE9B6" style="animation-delay:1.6s"/>' + T(600, y0 + 28, '5,5 % · entrega directa y puntos verdes', 28, '#F5F4EB', '', 700, 1.6);
+    b += T(0, y0 + 76, 'Origen de las 5.677 t recolectadas en Chile en 2017. Los hogares están dentro del 5,5 % (proxy, no solo hogares).', 22, SRC, '', 400, 1.8);
+    b += T(0, y0 + 106, 'Fuente: MMA, Fundación Chile y E2BIZ (2019).', 22, SRC, '', 400, 1.9);
+    return svgWrap(cols * (s + g), y0 + 120, b);
+  }
+  function chMetas() { // metas generales del DS 22, en columnas de celdas
+    var M4 = [['Año 1', 3], ['Año 2', 5], ['Año 5', 16], ['Año 10', 45]], b = '', s = 30, g = 6, colW = 4, H = 15, x = 0;
+    M4.forEach(function (m, j) {
+      var n = Math.max(1, Math.round(m[1] / 45 * H));
+      for (var r = 0; r < n; r++) for (var c = 0; c < colW; c++) b += sq(x + c * (s + g), (H - 1 - r) * (s + g), s, j === 3 ? '#1DE9B6' : j === 2 ? '#19B99A' : '#0c8b6f', (0.2 + j * 0.35 + r * 0.06 + fbm(c + j, r * 0.4) * 0.4).toFixed(2));
+      b += T(x, H * (s + g) + 44, m[0], 26, '#9aa39f', '', 400, 1.2 + j * 0.3) + T(x, (H - n) * (s + g) - 18, m[1] + ' %', 40, '#F5F4EB', '', 800, 1.4 + j * 0.3);
+      x += colW * (s + g) + 70;
+    });
+    b += T(0, H * (s + g) + 92, 'Meta general de recolección del DS 22/2025. Rige desde mayo de 2028.', 24, SRC, '', 400, 2.4);
+    return svgWrap(x, H * (s + g) + 104, b);
+  }
+  function chActores() { // del cajón al valorizador, y quién necesita el dato
+    function node(x, y, w, t, sub, hi, dl) {
+      return '<g class="lt" style="animation-delay:' + dl + 's"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="112" rx="26" fill="' + (hi ? 'rgba(29,233,182,.14)' : 'rgba(18,18,18,.8)') + '" stroke="' + (hi ? '#1DE9B6' : '#2c3a36') + '" stroke-width="3"/>' +
+        '<text x="' + (x + w / 2) + '" y="' + (y + 50) + '" font-size="32" font-weight="800" fill="#F5F4EB" text-anchor="middle">' + t + '</text><text x="' + (x + w / 2) + '" y="' + (y + 86) + '" font-size="22" fill="#9aa39f" text-anchor="middle">' + sub + '</text></g>';
+    }
+    function flowLine(d, col, dash, dl) { return '<path class="' + (dash ? 'lt' : 'lf') + '" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"' + (dash ? ' stroke-dasharray="2 16"' : ' stroke-dasharray="1400" stroke-dashoffset="1400"') + ' style="animation-delay:' + dl + 's"/>'; }
+    var b = '', y1 = 330;
+    b += node(0, y1, 250, 'Hogar', 'el aparato en el cajón', 0, 0.2) + node(340, y1, 250, 'e-cycle', 'clasifica · traza · educa', 1, 0.5) + node(680, y1, 280, 'Operador', 'Pañiwe (objetivo)', 0, 0.8) + node(1050, y1, 280, 'Valorizador', 'Midas · Chilenter', 0, 1.1);
+    b += node(650, 40, 340, 'Sistema de gestión', 'TRAEE (GRANSIC)', 0, 1.4) + node(1050, 40, 280, 'Productores', 'obligados por la REP', 0, 1.6) + node(340, 620, 250, 'Municipalidad', 'La Florida · puntos', 0, 1.8);
+    b += flowLine('M250 386 H340', '#1DE9B6', 0, 0.7) + flowLine('M590 386 H680', '#1DE9B6', 0, 1.0) + flowLine('M960 386 H1050', '#1DE9B6', 0, 1.3);
+    b += flowLine('M1050 96 H990', '#f2a65a', 1, 1.8) + flowLine('M820 152 V330', '#f2a65a', 1, 1.9);
+    b += flowLine('M465 330 C465 180 560 96 680 96', '#1DE9B6', 1, 2.2) + flowLine('M465 620 V442', '#9aa39f', 1, 2.0);
+    b += T(1000, 262, '$ financia', 22, '#f2a65a', 'middle', 700, 2.0) + T(560, 170, 'el dato trazado', 22, '#1DE9B6', '', 700, 2.4);
+    b += T(0, 800, 'Mapa de actores de la investigación. e-cycle opera entre el hogar y el operador. Sin contacto con Pañiwe ni TRAEE.', 22, SRC, '', 400, 2.6);
+    return svgWrap(1330, 812, b);
+  }
+  function chBench() { // posicionamiento según información pública revisada
+    var W = 1100, H = 640, b = '';
+    for (var gx = 0; gx < 22; gx++) for (var gy = 0; gy < 13; gy++) b += sq(gx * 50 + 9, gy * 50 + 9, 32, (gx >= 11 && gy < 6) ? '#0f2e28' : '#151a19', ldl(gx, gy, 7));
+    b += '<line class="lt" x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#2c3a36" stroke-width="3" style="animation-delay:.6s"/><line class="lt" x1="' + (W / 2) + '" y1="0" x2="' + (W / 2) + '" y2="' + H + '" stroke="#2c3a36" stroke-width="3" style="animation-delay:.6s"/>';
+    function pt(x, y, t, hi, dl) { return '<g class="lt" style="animation-delay:' + dl + 's"><rect x="' + (x - 13) + '" y="' + (y - 13) + '" width="26" height="26" rx="7" fill="' + (hi ? '#1DE9B6' : '#9aa39f') + '"/><text x="' + (x + 24) + '" y="' + (y + 9) + '" font-size="' + (hi ? 34 : 26) + '" font-weight="' + (hi ? 800 : 600) + '" fill="' + (hi ? '#1DE9B6' : '#c5cbc8') + '">' + t + '</text></g>'; }
+    b += pt(810, 470, 'Reciclapp', 0, 1.0) + pt(160, 150, 'ReBits', 0, 1.2) + pt(210, 230, 'New Hope Ecotech', 0, 1.35) + pt(330, 400, 'Rubicon (EE. UU.)', 0, 1.5) + pt(840, 120, 'e-cycle (propuesta)', 1, 1.9);
+    b += T(W, H + 46, 'Pensado para el hogar →', 24, '#9aa39f', 'end', 600, 0.9) + '<text class="lt" transform="translate(-26 ' + H + ') rotate(-90)" font-size="24" fill="#9aa39f" font-weight="600" style="animation-delay:.9s">Dato trazable para cumplir la REP →</text>';
+    b += T(0, H + 92, 'Benchmark: lectura del autor sobre información pública (Anexo A). e-cycle aparece como propuesta, sin validar con operadores.', 22, SRC, '', 400, 2.2);
+    return svgWrap(W, H + 104, b);
+  }
+
   /* ---------- deck (proyector, 1600 × 1200) ---------- */
   function deckBuild(scr, lay, sec) {
     lay.innerHTML = '<div class="shade"></div><div class="logoS" style="left:96px;top:84px;width:220px">' + logoSvg() + '</div>' +
@@ -283,13 +353,14 @@
     if (m === 0) o.h = 120;
     if (m === 1) { maskUnit(lp, 3.4, 0.79, 0.4); o.w = 860; o.h = 200; v = '<div class="cap rvv" style="left:1080px;top:720px;width:430px">Cada celda: 1 % de los residuos electrónicos.<br><b>3,4 encendidas.</b></div>'; }
     if (m === 2) { maskMetas(lp, 0.62, 0.64, 13); o.w = 860; o.h = 120; v = '<div class="cap rvv" style="left:980px;top:800px;width:520px;display:grid;grid-template-columns:repeat(4,120px)"><span>Año 1<br><b>3 %</b></span><span>Año 2<br><b>5 %</b></span><span>Año 5<br><b>16 %</b></span><span>Año 10<br><b>45 %</b></span></div>'; }
-    if (m === 3) { o = { l: 160, b: 470, w: 1280, ey: 28, h: 104, s: 38, c: 1 }; }
+    if (m === 3) { o = { l: 160, b: 330, w: 1280, ey: 28, h: 96, s: 38, c: 1 }; }
     if (m === 5) { o.w = 820; }
     if (m === 6) { o.h = 72; o.s = 30; o.w = 1000; }
     if (m === 7) { o.h = 84; o.s = 34; }
     swap(lay.querySelector('.txt'), mo.d[0] || mo.d[1] || mo.d[2] ? txt(mo.d, o) : '', first);
     // visual del momento
     var host = document.createElement('div'); host.className = 'vin';
+    if (m === 3) host.innerHTML = proceso();
     if (m === 4) { principios(host, false); }
     if (m === 5) {
       var card = qrCard(D.qr.jur, 470, 'Código QR al modo jurado', '', '', 'left:1000px;top:250px;padding:28px;border-radius:44px');
@@ -339,7 +410,13 @@
     lp.st = mo.st === 'educando' ? 'reposo' : mo.st; lp.dim = 1; lp.energy = 1; lp.fade = 'none'; lp.setMask(null); lp.maskDim = 0.38;
     var host = document.createElement('div'), cap = ''; host.className = 'vin';
     var small = { l: 96, b: 80, w: 1000, ey: 28, h: 64, s: 32 };
-    if (f.k === 'dato') {
+    if (f.ch) {
+      lp.dim = 0.55; lp.energy = 0.7;
+      var CH = { cajon: chCajon, canal: chCanal, metas: chMetas, actores: chActores, bench: chBench }[f.ch];
+      host.innerHTML = '<div class="fch" style="left:' + (f.x || 96) + 'px;top:' + (f.y || 300) + 'px">' + CH() + '</div>';
+      cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
+    }
+    else if (f.k === 'dato') {
       if (v === 1) { maskNum(lp, f.num); cap = txt(f.t, small); }
       else if (v === 2) {
         if (f.metas) maskMetas(lp, 0.6, 0.78, 15); else maskUnit(lp, f.parte == null ? null : f.parte, 0.72, 0.42);
