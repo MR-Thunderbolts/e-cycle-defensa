@@ -400,13 +400,13 @@
     return '<div class="glp fig" style="left:82px;top:170px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.diamante.replace('viewBox="0 -34 1000 370"', 'viewBox="0 -34 1000 330"').replace('<svg ', '<svg width="1400" height="462" ') + '</div>';
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
-  var EVO = [['img/pre/bocetos.jpg', 'BOCETOS · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/gam.jpg', 'PRIMERA VERSIÓN · 2025', 'Misiones, niveles y logros', '#F6F8F7'], ['img/ben.jpg', 'LA APP HOY · 2026', 'Canje simple, sin gamificación', '#121212']];
+  var EVO = [['img/pre/bocetos.jpg', 'BOCETOS · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], [['img/pre/gam.jpg', 'img/pre/g3.jpg', 'img/pre/old.jpg', 'img/pre/g4.jpg'], 'PRIMERA VERSIÓN · 2025', 'Misiones, niveles y logros', '#F6F8F7'], [['img/ben.jpg', 'img/pts.jpg', 'img/dec.jpg', 'img/his.jpg'], 'LA APP HOY · 2026', 'Canje simple, sin gamificación', '#121212']];
   /* Proceso en la Flip horizontal: una etapa grande a la vez (ritmo aprendido de Jitter: la nueva entra desde 1,1
      con rebote suave cuando la vieja lleva un 33 % de su salida a 0,96; la lista de pasos sigue en una segunda ola 0,39 s
-     después; cada etapa dura 3,6 s con una barra que respira el tiempo). */
-  var EVO_T = 3600;
+     después; cada etapa dura 6,4 s con una barra que respira el tiempo; en los iPhone rota una pantalla cada 1,6 s). */
+  var EVO_T = 6400, EVO_IN = 1600; // cada etapa 6,4 s; dentro del iPhone, una pantalla cada 1,6 s
   function evoRow() {
-    return '<div class="evs">' + EVO.map(function (e, i) { return '<figure class="evf' + (i ? '' : ' on') + '">' + (e[3] ? '<div class="iph"><div class="isc" style="background:' + e[3] + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"></div></div>' : '<img src="' + e[0] + '" alt="' + esc(e[1]) + '">') + '</figure>'; }).join('') + '</div>' +
+    return '<div class="evs">' + EVO.map(function (e, i) { return '<figure class="evf' + (i ? '' : ' on') + '">' + (e[3] ? '<div class="iph"><div class="isc" style="background:' + e[3] + '">' + e[0].map(function (u, j) { return '<img class="' + (j ? '' : 'on') + '" src="' + u + '" alt="' + esc(e[1]) + '">'; }).join('') + '</div></div>' : '<img src="' + e[0] + '" alt="' + esc(e[1]) + '">') + '</figure>'; }).join('') + '</div>' +
       '<ol class="evl">' + EVO.map(function (e, i) { return '<li class="' + (i ? '' : 'on') + '"><i>0' + (i + 1) + '</i><b>' + e[1] + '</b><span>' + esc(e[2]) + '</span><em></em></li>'; }).join('') + '</ol>';
   }
   function evoPlay(host) {
@@ -418,10 +418,16 @@
       fs[a].className = 'evf out';
       setTimeout(function () { fs[k].className = 'evf on'; }, 200);
       setTimeout(function () { fs[a].className = 'evf'; ls[a].className = ''; ls[k].className = 'on'; }, 590);
+      ph(fs[k], true);
     }, EVO_T);
+    function ph(f, reset) { // pantallas que cambian dentro del iPhone
+      var im = f.querySelectorAll('.isc img'); if (im.length < 2) return; clearInterval(f.piv); var j = 0;
+      if (reset) for (var q = 0; q < im.length; q++) im[q].className = q ? '' : 'on';
+      f.piv = setInterval(function () { if (!host.isConnected || f.className.indexOf('on') < 0) { clearInterval(f.piv); return; } im[j].className = ''; j = (j + 1) % im.length; im[j].className = 'on'; }, EVO_IN);
+    }
   }
   function gEvo(host) {
-    host.innerHTML = '<div class="evo">' + EVO.map(function (e, i) { return '<figure class="' + (i ? '' : 'on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b><small>' + e[2] + '</small></figcaption></figure>'; }).join('') + '</div>';
+    host.innerHTML = '<div class="evo">' + EVO.map(function (e, i) { return '<figure class="' + (i ? '' : 'on') + '"><img src="' + (e[0].join ? e[0][0] : e[0]) + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b><small>' + e[2] + '</small></figcaption></figure>'; }).join('') + '</div>';
     var k = 0, fs = host.querySelectorAll('.evo figure');
     (function nx() { setTimeout(function () { if (!host.isConnected) return; fs[k].className = ''; k = (k + 1) % fs.length; fs[k].className = 'on'; nx(); }, 4200); })();
   }
