@@ -401,8 +401,24 @@
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
   var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
-  function evoRow() { // las 4 etapas en fila para la Flip horizontal
-    return EVO.map(function (e, i) { return '<figure class="evh" style="left:' + (96 + i * 436) + 'px;animation-delay:' + (0.3 + i * 0.25).toFixed(2) + 's"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b>' + esc(e[2]) + '</figcaption></figure>'; }).join('');
+  /* Proceso en la Flip horizontal: una etapa grande a la vez (ritmo aprendido de Jitter: la nueva entra desde 1,1
+     con rebote suave cuando la vieja lleva un 33 % de su salida a 0,96; la lista de pasos sigue en una segunda ola 0,39 s
+     después; cada etapa dura 3,6 s con una barra que respira el tiempo). */
+  var EVO_T = 3600;
+  function evoRow() {
+    return '<div class="evs">' + EVO.map(function (e, i) { return '<figure class="evf' + (i ? '' : ' on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"></figure>'; }).join('') + '</div>' +
+      '<ol class="evl">' + EVO.map(function (e, i) { return '<li class="' + (i ? '' : 'on') + '"><i>0' + (i + 1) + '</i><b>' + e[1] + '</b><span>' + esc(e[2]) + '</span><em></em></li>'; }).join('') + '</ol>';
+  }
+  function evoPlay(host) {
+    var fs = host.querySelectorAll('.evf'), ls = host.querySelectorAll('.evl li'), k = 0;
+    if (!fs.length || RED || host.evoOn) return; host.evoOn = true; // arranca cuando el proceso se ve, desde la etapa 1
+    var iv = setInterval(function () {
+      if (!host.isConnected) { clearInterval(iv); return; }
+      var a = k; k = (k + 1) % fs.length;
+      fs[a].className = 'evf out';
+      setTimeout(function () { fs[k].className = 'evf on'; }, 200);
+      setTimeout(function () { fs[a].className = 'evf'; ls[a].className = ''; ls[k].className = 'on'; }, 590);
+    }, EVO_T);
   }
   function gEvo(host) {
     host.innerHTML = '<div class="evo">' + EVO.map(function (e, i) { return '<figure class="' + (i ? '' : 'on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b><small>' + e[2] + '</small></figcaption></figure>'; }).join('') + '</div>';
@@ -516,7 +532,7 @@
         var o4 = { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 };
         // paso 0: mapa de actores; la flecha del deck (paso 1) lo cambia por el proceso, sin pasar de momento
         host.innerHTML = '<div class="alt' + (paso ? '' : ' on') + '">' + txt(f.t, f.o || o4) + CH(scr) + '</div><div class="alt' + (paso ? ' on' : '') + '">' + txt(['EL PROCESO', 'Del boceto a la app.', ''], o4) + evoRow() + '</div>';
-        scr.alts = host.querySelectorAll('.alt');
+        scr.alts = host.querySelectorAll('.alt'); scr.evoHost = host; if (paso) evoPlay(host);
       } else {
         host.innerHTML = CH(scr);
         cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
@@ -585,7 +601,7 @@
   var PASOS = { 3: 2 };
   function setPaso(p) {
     paso = p;
-    screens.forEach(function (s) { if (s.alts && s.alts[0].isConnected) { s.alts[0].className = 'alt' + (p ? '' : ' on'); s.alts[1].className = 'alt' + (p ? ' on' : ''); } });
+    screens.forEach(function (s) { if (s.alts && s.alts[0].isConnected) { s.alts[0].className = 'alt' + (p ? '' : ' on'); s.alts[1].className = 'alt' + (p ? ' on' : ''); if (p) { var l = s.evoHost.querySelector('.evl li.on'); if (l && !s.evoHost.evoOn) { l.className = ''; void l.offsetWidth; l.className = 'on'; } evoPlay(s.evoHost); } } });
   }
   function present(m) {
     var n = PASOS[cur] || 1;
