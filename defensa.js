@@ -9,6 +9,7 @@
   var VIEW = qs.p || window.EC_DEFAULT_VIEW || 'menu', LOCAL = 'local' in qs || location.protocol === 'file:' || /claude|anthropic|usercontent/.test(location.hostname);
   var RED = window.EC_RED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.q === 'quieto';
   var WAVE_T = 1.7;
+  var UNA = 'una' in qs, FHQR = UNA || 'qr' in qs; // ?una: sala con proyector + una Flip horizontal; ?qr: QR a la app en la Flip horizontal
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function secOf(m) { for (var i = 0; i < SEC.length; i++) if (SEC[i].m.indexOf(m) >= 0) return i; return 0; }
@@ -523,8 +524,17 @@
     if (f.k === 'principios') { lp.dim = 0.5; principios(host, true); }
     if (f.k === 'vivo') {
       var src = LOCAL ? '<img src="img/vivo.jpg" alt="Pantalla en vivo" style="width:100%;display:block">' : '<iframe src="https://e-cycle-tau.vercel.app/trazabilidad.html?vivo" title="Pantalla en vivo de la demo" style="width:1500px;height:844px;border:0;display:block;background:#121212"></iframe>';
-      host.innerHTML = '<div class="browser" style="left:96px;top:60px;width:1500px"><div class="bb"><i></i><i></i><i></i><b>e-cycle-tau.vercel.app/trazabilidad.html?vivo</b></div>' + src + '</div>';
-      cap = txt(f.t, { l: 1630, t: 120, w: 260, ey: 24, h: 44, s: 26 });
+      if (FHQR) { // una sola Flip (horizontal): en la demo lleva también el QR a la app que antes vivía en la vertical
+        host.innerHTML = '<div class="browser" style="left:1010px;top:70px;width:1500px;-webkit-transform:scale(.56);transform:scale(.56);-webkit-transform-origin:0 0;transform-origin:0 0"><div class="bb"><i></i><i></i><i></i><b>e-cycle-tau.vercel.app/trazabilidad.html?vivo</b></div>' + src + '</div>';
+        var qc = qrCard(D.qr.root, 420, 'Código QR a la app', '', '', 'left:96px;top:300px;padding:30px;border-radius:44px');
+        host.appendChild(qc); qc.qr.rev = {}; qc.qr.draw();
+        if (first && !RED) scr.onGota = function (g) { reveal(scr, qc.qr, g, qc); }; else setTimeout(function () { reveal(scr, qc.qr, null, qc); }, 100);
+        host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:96px;top:820px;width:480px;text-align:center"><b>Escanea y prueba la app</b><span style="color:#1DE9B6">e-cycle-tau.vercel.app</span></div>');
+        cap = txt(f.t, { l: 1010, t: 640, w: 840, ey: 26, h: 56, s: 30 });
+      } else {
+        host.innerHTML = '<div class="browser" style="left:96px;top:60px;width:1500px"><div class="bb"><i></i><i></i><i></i><b>e-cycle-tau.vercel.app/trazabilidad.html?vivo</b></div>' + src + '</div>';
+        cap = txt(f.t, { l: 1630, t: 120, w: 260, ey: 24, h: 44, s: 26 });
+      }
     }
     if (f.k === 'gestion') {
       host.innerHTML = '<div class="browser rvv" style="left:96px;top:120px;width:1100px"><div class="bb"><i></i><i></i><i></i><b>Gestión · operador</b></div><img src="img/ges.jpg" alt="Diseño de Gestión"></div>' +
@@ -632,9 +642,9 @@
 
   /* ---------- arranque por vista ---------- */
   function start() {
-    document.body.className = 'v-' + VIEW;
+    document.body.className = 'v-' + VIEW + (UNA ? ' una' : '');
     if (VIEW === 'menu') return;
-    var root = $('app'), kinds = VIEW === 'sala' ? ['deck', 'fv', 'fh'] : [VIEW];
+    var root = $('app'), kinds = VIEW === 'sala' ? (UNA ? ['deck', 'fh'] : ['deck', 'fv', 'fh']) : [VIEW];
     if (!KIND[kinds[0]] && VIEW !== 'sala') { VIEW = 'deck'; kinds = ['deck']; }
     root.innerHTML = kinds.map(function (k) { return '<div class="scr s-' + k + '"><div class="lab">' + ({ deck: 'Proyector', fv: 'Flip vertical · QR', fh: 'Flip horizontal · branding' })[k] + '</div><div class="host" id="h-' + k + '"></div></div>'; }).join('');
     kinds.forEach(function (k) { var s = new Screen($('h-' + k), k); s.lp.lite = qLvl >= 2; s.lp.dprMax = QDPR[qLvl]; });
