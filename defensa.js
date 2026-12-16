@@ -566,8 +566,8 @@
   }
   function status(t, bad) { var s = $('st'); if (s) { s.textContent = t; s.className = bad ? 'bad' : ''; } }
   function goAll(m) {
-    m = Math.max(0, Math.min(M.length - 1, m)); if (m === cur && screens[0].m === m) return; cur = m;
-    screens.forEach(function (s) { show(s, m); });
+    m = Math.max(0, Math.min(M.length - 1, m)); var same = m === cur && screens[0].m === m; cur = m;
+    if (!same) screens.forEach(function (s) { show(s, m); });
     var n = $('now'); if (n) n.innerHTML = '<b>' + (m + 1) + ' / ' + M.length + '</b> · ' + esc(SEC[secOf(m)].n) + ' · ' + esc(M[m].n);
     [].forEach.call(document.querySelectorAll('.mo'), function (b) { b.className = 'mo' + (+b.getAttribute('data-i') === m ? ' cur' : ''); });
   }
@@ -662,13 +662,23 @@
       if (VIEW === 'deck') {
         status(LOCAL ? 'Modo local' : clave ? 'Conectando…' : 'Sin clave: las Flip no te siguen', !clave && !LOCAL);
         var hideT = 0; document.addEventListener('mousemove', function () { document.body.classList.add('hud-on'); clearTimeout(hideT); hideT = setTimeout(function () { document.body.classList.remove('hud-on'); }, 2500); });
-        if (!LOCAL) leer().then(function (r) { if (r) goAll(r.momento); if (clave) status('Flip sincronizadas'); }).catch(function () { status('Sin conexión: el deck sigue, las Flip quedan en loop', true); });
+        // El deck siempre parte en el momento 1 y lleva la Flip ahí (antes saltaba al último momento guardado).
+        if (!LOCAL) leer().then(function () { if (clave) fijar(cur); }).catch(function () { status('Sin conexión: el deck sigue, las Flip quedan en loop', true); });
       }
     } else if (!LOCAL) { follow(); setInterval(follow, 1000); setInterval(offlineLoop, 1000); }
     goAll(cur);
     if (!RED) setInterval(phoneTick, 3200);
     diagShow(); requestAnimationFrame(loop);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // Espera la tipografía (máx. 3 s) antes de dibujar, para que no aparezca primero la de sistema y luego cambie.
+  function boot() {
+    var done = false; function go() { if (done) return; done = true; document.documentElement.style.visibility = ''; start(); }
+    document.documentElement.style.visibility = 'hidden'; setTimeout(go, 3000);
+    try {
+      var F = document.fonts; if (!F || !F.load) { go(); return; }
+      Promise.all(['400', '600', '700', '800'].map(function (w) { return F.load(w + ' 40px "Plus Jakarta Sans"'); })).then(go, go);
+    } catch (e) { go(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.ECDEF = { go: present, screens: screens };
 })();
