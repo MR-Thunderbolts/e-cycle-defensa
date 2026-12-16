@@ -44,7 +44,7 @@ window.EC_MOMENTOS = [
   { n: 'Cuánto y cuándo', st: 'reposo',
     d: ['LA PROPUESTA', 'Un piloto de 6 meses', '≈ $7 M de inversión. Se sostiene con 10 UF al mes.'],
     fa: ['PILOTO', '6 meses.', '≈ $7 M · 10 UF al mes'],
-    fb: { k: 'dato', num: '10 UF', t: ['EQUILIBRIO', '10 UF al mes', 'y e-cycle se sostiene'] } },
+    fb: { k: 'dato', num: '10 UF', t: ['EQUILIBRIO', '10 UF al mes', ''] } },
   { n: 'El cierre', st: 'reposo',
     d: ['', '', ''],
     fa: ['', 'Que cada aparato tenga un camino.', ''],
