@@ -514,11 +514,9 @@
       var CH = { canal: gCanal, actores: gActores, bench: gBench, linea: gLinea, pasos: gPasos }[f.ch];
       if (f.ch === 'actores') { // momento 4: alterna el proceso (del boceto a la app) con el mapa de actores
         var o4 = { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 };
-        host.innerHTML = '<div class="alt on">' + txt(['EL PROCESO', 'Del boceto a la app.', ''], o4) + evoRow() + '</div><div class="alt">' + txt(f.t, f.o || o4) + CH(scr) + '</div>';
-        var alts = host.querySelectorAll('.alt'), ak = 0, ai = setInterval(function () {
-          if (!host.isConnected) { clearInterval(ai); return; }
-          alts[ak].className = 'alt'; ak = 1 - ak; alts[ak].className = 'alt on';
-        }, 10000);
+        // paso 0: mapa de actores; la flecha del deck (paso 1) lo cambia por el proceso, sin pasar de momento
+        host.innerHTML = '<div class="alt' + (paso ? '' : ' on') + '">' + txt(f.t, f.o || o4) + CH(scr) + '</div><div class="alt' + (paso ? ' on' : '') + '">' + txt(['EL PROCESO', 'Del boceto a la app.', ''], o4) + evoRow() + '</div>';
+        scr.alts = host.querySelectorAll('.alt');
       } else {
         host.innerHTML = CH(scr);
         cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
@@ -564,7 +562,7 @@
   }
 
   /* ---------- sincronización ---------- */
-  var cur = 0, clave = null, net = { ok: true, fails: 0, lastOk: Date.now() };
+  var cur = 0, paso = 0, clave = null, net = { ok: true, fails: 0, lastOk: Date.now() };
   try { var hm = /clave=(\d+)/.exec(location.hash); if (hm) { localStorage.setItem('ecDefClave', hm[1]); history.replaceState(null, '', location.pathname + location.search); } clave = localStorage.getItem('ecDefClave'); } catch (e) { }
   function leer() {
     return fetch(SB + '/rest/v1/defensa_estado?id=eq.1&select=momento,paso,actualizado', { headers: { apikey: KEY }, cache: 'no-store' })
@@ -572,7 +570,7 @@
   }
   function fijar(m) {
     if (LOCAL || !clave) return Promise.resolve(false);
-    return fetch(SB + '/rest/v1/rpc/defensa_fijar', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_momento: m, p_paso: 0, p_clave: clave }) })
+    return fetch(SB + '/rest/v1/rpc/defensa_fijar', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_momento: m, p_paso: paso, p_clave: clave }) })
       .then(function (r) { if (r.status === 400 || r.status === 401 || r.status === 403) { status('Clave incorrecta: las Flip no te siguen', true); return false; } if (!r.ok) throw new Error(r.status); status('Flip sincronizadas'); return true; })
       .catch(function () { status('Sin conexión: el deck sigue, las Flip quedan en loop', true); return false; });
   }
@@ -583,11 +581,24 @@
     var n = $('now'); if (n) n.innerHTML = '<b>' + (m + 1) + ' / ' + M.length + '</b> · ' + esc(SEC[secOf(m)].n) + ' · ' + esc(M[m].n);
     [].forEach.call(document.querySelectorAll('.mo'), function (b) { b.className = 'mo' + (+b.getAttribute('data-i') === m ? ' cur' : ''); });
   }
-  function present(m) { goAll(m); if (VIEW === 'deck') fijar(cur); }
+  /* Momento 4 tiene dos pasos en la Flip horizontal: mapa de actores (0) y proceso (1). La flecha recorre ambos. */
+  var PASOS = { 3: 2 };
+  function setPaso(p) {
+    paso = p;
+    screens.forEach(function (s) { if (s.alts && s.alts[0].isConnected) { s.alts[0].className = 'alt' + (p ? '' : ' on'); s.alts[1].className = 'alt' + (p ? ' on' : ''); } });
+  }
+  function present(m) {
+    var n = PASOS[cur] || 1;
+    if (m === cur + 1 && paso < n - 1) setPaso(paso + 1);
+    else if (m === cur - 1 && paso > 0) setPaso(paso - 1);
+    else { paso = 0; goAll(m); }
+    if (VIEW === 'deck') fijar(cur);
+  }
   function follow() {
     leer().then(function (r) {
       net.fails = 0; net.lastOk = Date.now(); document.body.classList.remove('offline');
-      if (r && r.momento !== cur) goAll(r.momento);
+      if (r && r.momento !== cur) { paso = r.paso || 0; goAll(r.momento); }
+      else if (r && (r.paso || 0) !== paso) setPaso(r.paso || 0);
     }).catch(function () { net.fails++; if (net.fails >= 3) document.body.classList.add('offline'); });
   }
   var loopAt = 0;
