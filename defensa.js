@@ -400,13 +400,13 @@
     return '<div class="glp fig" style="left:82px;top:170px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.diamante.replace('viewBox="0 -34 1000 370"', 'viewBox="0 -34 1000 330"').replace('<svg ', '<svg width="1400" height="462" ') + '</div>';
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
-  var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
+  var EVO = [['img/pre/bocetos.jpg', 'BOCETOS · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/gam.jpg', 'PRIMERA VERSIÓN · 2025', 'Misiones, niveles y logros', '#F6F8F7'], ['img/ben.jpg', 'LA APP HOY · 2026', 'Canje simple, sin gamificación', '#121212']];
   /* Proceso en la Flip horizontal: una etapa grande a la vez (ritmo aprendido de Jitter: la nueva entra desde 1,1
      con rebote suave cuando la vieja lleva un 33 % de su salida a 0,96; la lista de pasos sigue en una segunda ola 0,39 s
      después; cada etapa dura 3,6 s con una barra que respira el tiempo). */
   var EVO_T = 3600;
   function evoRow() {
-    return '<div class="evs">' + EVO.map(function (e, i) { return '<figure class="evf' + (i ? '' : ' on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"></figure>'; }).join('') + '</div>' +
+    return '<div class="evs">' + EVO.map(function (e, i) { return '<figure class="evf' + (i ? '' : ' on') + '">' + (e[3] ? '<div class="iph"><div class="isc" style="background:' + e[3] + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"></div></div>' : '<img src="' + e[0] + '" alt="' + esc(e[1]) + '">') + '</figure>'; }).join('') + '</div>' +
       '<ol class="evl">' + EVO.map(function (e, i) { return '<li class="' + (i ? '' : 'on') + '"><i>0' + (i + 1) + '</i><b>' + e[1] + '</b><span>' + esc(e[2]) + '</span><em></em></li>'; }).join('') + '</ol>';
   }
   function evoPlay(host) {
