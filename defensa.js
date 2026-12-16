@@ -9,7 +9,7 @@
   var VIEW = qs.p || window.EC_DEFAULT_VIEW || 'menu', LOCAL = 'local' in qs || location.protocol === 'file:' || /claude|anthropic|usercontent/.test(location.hostname);
   var RED = window.EC_RED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.q === 'quieto';
   var WAVE_T = 1.7;
-  var UNA = 'una' in qs, FHQR = UNA || 'qr' in qs; // ?una: sala con proyector + una Flip horizontal; ?qr: QR a la app en la Flip horizontal
+  var UNA = 'una' in qs || !!window.EC_UNA, FHQR = UNA || 'qr' in qs; // ?una: sala con proyector + una Flip horizontal; ?qr: QR a la app en la Flip horizontal
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function secOf(m) { for (var i = 0; i < SEC.length; i++) if (SEC[i].m.indexOf(m) >= 0) return i; return 0; }
