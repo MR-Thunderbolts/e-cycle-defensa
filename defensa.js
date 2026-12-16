@@ -401,6 +401,9 @@
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
   var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
+  function evoRow() { // las 4 etapas en fila para la Flip horizontal
+    return EVO.map(function (e, i) { return '<figure class="evh" style="left:' + (96 + i * 436) + 'px;animation-delay:' + (0.3 + i * 0.25).toFixed(2) + 's"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b>' + esc(e[2]) + '</figcaption></figure>'; }).join('');
+  }
   function gEvo(host) {
     host.innerHTML = '<div class="evo">' + EVO.map(function (e, i) { return '<figure class="' + (i ? '' : 'on') + '"><img src="' + e[0] + '" alt="' + esc(e[1]) + '"><figcaption><b>' + e[1] + '</b><small>' + e[2] + '</small></figcaption></figure>'; }).join('') + '</div>';
     var k = 0, fs = host.querySelectorAll('.evo figure');
@@ -509,8 +512,17 @@
       lp.dim = 0.55; lp.energy = 0.7;
       GD = first ? GOTA_T * 0.55 : 0; lp.dim = 0.5;
       var CH = { canal: gCanal, actores: gActores, bench: gBench, linea: gLinea, pasos: gPasos }[f.ch];
-      host.innerHTML = CH(scr);
-      cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
+      if (f.ch === 'actores') { // momento 4: alterna el proceso (del boceto a la app) con el mapa de actores
+        var o4 = { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 };
+        host.innerHTML = '<div class="alt on">' + txt(['EL PROCESO', 'Del boceto a la app.', ''], o4) + evoRow() + '</div><div class="alt">' + txt(f.t, f.o || o4) + CH(scr) + '</div>';
+        var alts = host.querySelectorAll('.alt'), ak = 0, ai = setInterval(function () {
+          if (!host.isConnected) { clearInterval(ai); return; }
+          alts[ak].className = 'alt'; ak = 1 - ak; alts[ak].className = 'alt on';
+        }, 10000);
+      } else {
+        host.innerHTML = CH(scr);
+        cap = txt(f.t, f.o || { l: 96, t: 70, w: 1700, ey: 28, h: 72, s: 32 });
+      }
     }
     else if (f.k === 'dato') {
       if (v === 1) { maskNum(lp, f.num); cap = txt(f.t, small); }
