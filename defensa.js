@@ -20,7 +20,7 @@
   }
   function txt(v, o) {
     var d = 0, h = '';
-    function line(cls, val, sz) { var r = '<div class="' + cls + ' rv" style="font-size:' + sz + 'px;animation-delay:' + d.toFixed(2) + 's">' + esc(val) + '</div>'; d += 0.12; return r; }
+    function line(cls, val, sz) { var r = '<div class="' + cls + ' rv" style="font-size:' + sz + 'px;animation-delay:' + d.toFixed(2) + 's">' + esc(val).replace(/ (\S+)$/, '\u00a0$1') + '</div>'; d += 0.12; return r; }
     if (v[0]) h += line('ey', v[0], o.ey); if (v[1]) h += line('h', v[1], o.h); if (v[2]) h += line('s', v[2], o.s);
     return '<div class="tx" style="left:' + o.l + 'px;' + (o.b != null ? 'bottom:' + o.b + 'px' : 'top:' + o.t + 'px') + ';width:' + o.w + 'px;' + (o.c ? 'text-align:center;' : '') + '">' + h + '</div>';
   }
@@ -372,7 +372,7 @@
     var g = GG(scr); gmask(scr.lp, function () { }); scr.lp.maskDim = 0.22; // la grilla queda de fondo, tenue
     var h = '<div class="glp fig" style="left:792px;top:232px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.actores.replace('<svg ', '<svg width="993" height="780" ') + '</div>';
     h += chip(g, 2.2, 14.6, dot('#1DE9B6') + 'Contacto aplicado<br>' + dot('#F29B38') + 'Contactado, sin respuesta<br>' + dot('#8E9492') + 'Referencia<br><i class="d dsh"></i>Proyección', { c: 'leg', d: 1.6 });
-    return h + chip(g, 2.2, 20.6, 'Actores por proximidad al aparato (anillos)<br>y por rol (sectores). e-cycle opera en el anillo<br>directo, entre el hogar y el operador.<br>Sin contacto con Pañiwe ni TRAEE. Memoria, Fig. 2.2.', { c: 'src', d: 1.8 });
+    return h;
   }
   function gBench(scr) { // posicionamiento según información pública (Anexo A)
     var g = GG(scr), x0 = 15, x1 = 41, y0 = 4, y1 = 21, mx = 28, my = 12.5, h = '';
@@ -397,7 +397,7 @@
   }
   function gDiamante(scr) { // el Doble Diamante de la Memoria (Fig. 1.3), sobre un panel translúcido
     gmask(scr.lp, function () { }); scr.lp.maskDim = 0.25;
-    return '<div class="glp fig" style="left:262px;top:150px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.diamante.replace('viewBox="0 -34 1000 370"', 'viewBox="0 -34 1000 330"').replace('<svg ', '<svg width="1040" height="343" ') + '</div>';
+    return '<div class="glp fig" style="left:82px;top:170px;--gd:' + GD.toFixed(2) + 's">' + window.EC_FIG.diamante.replace('viewBox="0 -34 1000 370"', 'viewBox="0 -34 1000 330"').replace('<svg ', '<svg width="1400" height="462" ') + '</div>';
   }
   /** Flip vertical en el giro: del boceto a la app, en loop (bocetos y wireframes de 2025, primera versión, la app hoy). */
   var EVO = [['img/pre/boceto.jpg', 'BOCETO · 2025', 'Papel y lápiz'], ['img/pre/wf.jpg', 'WIREFRAMES · 2025', 'Flujos y estructura'], ['img/pre/old.jpg', 'PRIMERA VERSIÓN · 2025', 'Puntos, misiones y canje'], ['img/dec.jpg', 'LA APP HOY · 2026', 'Clasificar, trazar, educar']];
@@ -415,13 +415,14 @@
   function deckMoment(scr, m, first) {
     var mo = M[m], lay = scr.lay, sec = secOf(m), i = SEC[sec].m.indexOf(m), lp = scr.lp;
     lay.querySelector('.secl span').textContent = SEC[sec].n.toUpperCase();
+    lay.querySelector('.secl').style.visibility = lay.querySelector('.logoS').style.visibility = m === 0 ? 'hidden' : ''; // el gancho va solo
     lay.querySelector('.secl i').innerHTML = SEC[sec].m.map(function (_, k) { return '<b class="' + (k === i ? 'on' : '') + '"></b>'; }).join('');
     lp.st = mo.st === 'educando' ? 'reposo' : mo.st; lp.dim = m === 8 ? 0.55 : 1; lp.energy = m === 8 ? 0.6 : 1; lp.fade = m === 8 || m === 3 ? 'center' : 'none'; lp.setMask(null); lp.maskDim = 0.45;
     var vis = lay.querySelector('.vis'), o = { l: 96, b: 96, w: 1400, ey: 28, h: 104, s: 38 }, v = '';
-    if (m === 0) o.h = 120;
+    if (m === 0) o = { l: 120, t: 460, w: 1360, ey: 28, h: 128, s: 38, c: 1 };
     if (m === 1) { maskUnit(lp, 3.4, 0.79, 0.4); o.w = 860; o.h = 200; v = '<div class="cap rvv" style="left:1080px;top:720px;width:430px">Cada celda: 1 % de los residuos electrónicos.<br><b>3,4 encendidas.</b></div>'; }
     if (m === 2) { maskMetas(lp, 0.62, 0.64, 13); o.w = 860; o.h = 120; v = '<div class="cap rvv" style="left:980px;top:800px;width:520px;display:grid;grid-template-columns:repeat(4,120px)"><span>Año 1<br><b>3 %</b></span><span>Año 2<br><b>5 %</b></span><span>Año 5<br><b>16 %</b></span><span>Año 10<br><b>45 %</b></span></div>'; }
-    if (m === 3) { o = { l: 160, b: 330, w: 1280, ey: 28, h: 96, s: 38, c: 1 }; }
+    if (m === 3) { o = { l: 160, b: 190, w: 1280, ey: 28, h: 96, s: 38, c: 1 }; }
     if (m === 5) { o.w = 820; }
     if (m === 6) { o.h = 72; o.s = 30; o.w = 1000; }
     if (m === 7) { o.h = 84; o.s = 34; }
@@ -432,10 +433,12 @@
     if (m === 3) { lp.fade = 'none'; lp.dim = 0.5; host.innerHTML = gDiamante(scr); }
     if (m === 4) { principios(host, false); }
     if (m === 5) {
-      var card = qrCard(D.qr.punto, 470, 'Código QR a un punto de La Florida', '', '', 'left:1000px;top:250px;padding:28px;border-radius:44px');
-      host.appendChild(card); card.qr.rev = {}; card.qr.draw();
-      if (first && !RED) scr.onGota = function (g) { reveal(scr, card.qr, g, card); }; else setTimeout(function () { reveal(scr, card.qr, null, card); }, 100);
-      host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:1000px;top:800px;width:526px;text-align:center">Dir. de Medio Ambiente · La Florida</div>');
+      // Dos códigos en el proyector: 1 abre la app, 2 es el punto donde entregan (la única Flip queda para la pantalla en vivo)
+      var c1 = qrCard(D.qr.root, 360, 'Código QR a la app', '', '', 'left:340px;top:200px;padding:26px;border-radius:40px');
+      var c2 = qrCard(D.qr.punto, 360, 'Código QR a un punto de La Florida', '', '', 'left:860px;top:200px;padding:26px;border-radius:40px');
+      [c1, c2].forEach(function (card) { host.appendChild(card); card.qr.rev = {}; card.qr.draw(); });
+      if (first && !RED) scr.onGota = function (g) { reveal(scr, c1.qr, g, c1); reveal(scr, c2.qr, g, c2); }; else setTimeout(function () { reveal(scr, c1.qr, null, c1); reveal(scr, c2.qr, null, c2); }, 100);
+      host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:340px;top:640px;width:412px;text-align:center"><b>1 · La app</b><span>e-cycle-tau.vercel.app</span></div><div class="cap" style="left:860px;top:640px;width:412px;text-align:center"><b>2 · El punto</b><span>Dir. de Medio Ambiente · La&nbsp;Florida</span></div>');
     }
     if (m === 6) host.innerHTML = '<div class="browser rvv" style="left:96px;top:220px;width:900px"><div class="bb"><i></i><i></i><i></i><b>Gestión · operador</b></div><img src="img/ges.jpg" alt="Diseño de Gestión"></div>' +
       '<div class="phone rvv" style="left:1060px;top:190px;width:320px;height:692px;animation-delay:.3s"><div class="vp"><img src="img/con.jpg" alt="Diseño de Conductor"></div></div><span class="tag" style="left:96px;top:166px">PROYECCIÓN · SOLO DISEÑO</span>';
@@ -524,17 +527,9 @@
     if (f.k === 'principios') { lp.dim = 0.5; principios(host, true); }
     if (f.k === 'vivo') {
       var src = LOCAL ? '<img src="img/vivo.jpg" alt="Pantalla en vivo" style="width:100%;display:block">' : '<iframe src="https://e-cycle-tau.vercel.app/trazabilidad.html?vivo" title="Pantalla en vivo de la demo" style="width:1500px;height:844px;border:0;display:block;background:#121212"></iframe>';
-      if (FHQR) { // una sola Flip (horizontal): en la demo lleva también el QR a la app que antes vivía en la vertical
-        host.innerHTML = '<div class="browser" style="left:1010px;top:70px;width:1500px;-webkit-transform:scale(.56);transform:scale(.56);-webkit-transform-origin:0 0;transform-origin:0 0"><div class="bb"><i></i><i></i><i></i><b>e-cycle-tau.vercel.app/trazabilidad.html?vivo</b></div>' + src + '</div>';
-        var qc = qrCard(D.qr.root, 420, 'Código QR a la app', '', '', 'left:96px;top:300px;padding:30px;border-radius:44px');
-        host.appendChild(qc); qc.qr.rev = {}; qc.qr.draw();
-        if (first && !RED) scr.onGota = function (g) { reveal(scr, qc.qr, g, qc); }; else setTimeout(function () { reveal(scr, qc.qr, null, qc); }, 100);
-        host.insertAdjacentHTML('beforeend', '<div class="cap" style="left:96px;top:820px;width:480px;text-align:center"><b>Escanea y prueba la app</b><span style="color:#1DE9B6">e-cycle-tau.vercel.app</span></div>');
-        cap = txt(f.t, { l: 1010, t: 640, w: 840, ey: 26, h: 56, s: 30 });
-      } else {
-        host.innerHTML = '<div class="browser" style="left:96px;top:60px;width:1500px"><div class="bb"><i></i><i></i><i></i><b>e-cycle-tau.vercel.app/trazabilidad.html?vivo</b></div>' + src + '</div>';
-        cap = txt(f.t, { l: 1630, t: 120, w: 260, ey: 24, h: 44, s: 26 });
-      }
+      // a pantalla completa: la pantalla en vivo está hecha para 1920 × 1080
+      host.innerHTML = LOCAL ? '<img src="img/vivo.jpg" alt="Pantalla en vivo" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain">' : '<iframe src="https://e-cycle-tau.vercel.app/trazabilidad.html?vivo" title="Pantalla en vivo de la demo" style="position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;display:block;background:#121212"></iframe>';
+      lp.dim = 0.2;
     }
     if (f.k === 'gestion') {
       host.innerHTML = '<div class="browser rvv" style="left:96px;top:120px;width:1100px"><div class="bb"><i></i><i></i><i></i><b>Gestión · operador</b></div><img src="img/ges.jpg" alt="Diseño de Gestión"></div>' +

@@ -4,7 +4,7 @@ window.EC_SLOGAN = 'Sácalo del cajón. Dale un camino.';
 window.EC_CIERRE = 'Que cada aparato tenga un camino.';
 window.EC_SECCIONES = [
   { n: 'El problema', m: [0, 1, 2] },
-  { n: 'e-cycle', m: [3, 4] },
+  { n: 'La solución', m: [3, 4] },
   { n: 'Demo', m: [5] },
   { n: 'Lo que sigue', m: [6, 7, 8] }
 ];
@@ -24,7 +24,7 @@ window.EC_MOMENTOS = [
     fv: { num: '94%', t: ['LA INFORMACIÓN', 'Casi nadie sabe qué hacer.', 'Poco o nada informado sobre la Ley REP (IPP UNAB, 2024).'] },
     fb: { k: 'dato', ch: 'linea', x: 210, y: 380, t: ['LA FECHA', 'La ley ya tiene calendario.', ''] } },
   { n: 'El momento eureka', st: 'clasificando',
-    d: ['EL GIRO', '¿Quién necesita saber dónde termina?', 'Lo que investigamos nos llevó del ciudadano al sistema.'],
+    d: ['EL GIRO', '¿Quién necesita saber dónde termina?', ''],
     fa: ['', '¿Quién necesita saber dónde termina?', ''],
     fv: { ch: 'evo', t: ['EL PROCESO', 'Del boceto a la app.', ''] },
     fb: { k: 'mapa', ch: 'actores', x: 300, y: 210, t: ['MAPA DE ACTORES', '¿Quién necesita el dato?', ''] } },
@@ -34,7 +34,7 @@ window.EC_MOMENTOS = [
     fv: { num: '11', t: ['EL PROTOTIPO', 'Puntos reales en el mapa.', 'En cinco comunas del sur de la Región Metropolitana.'] },
     fb: { k: 'bench', ch: 'bench', x: 560, y: 250, t: ['BENCHMARK', 'Nadie une al hogar con el dato.', ''], o: { l: 96, t: 300, w: 420, ey: 28, h: 64, s: 30 } } },
   { n: 'La demo', st: 'trazando',
-    d: ['DEMO', 'Saquen el celular.', 'Entren a la app con el código de la Flip. Después, en Escanear, apunten a este punto y entreguen un aparato.'],
+    d: ['DEMO', 'Saquen el celular.', 'Entren a la app con el código 1. Después, en Escanear, apunten al código 2 y entreguen un aparato.'],
     fa: ['DEMO', 'Tu aparato, trazado.', 'Este código abre la app para todos'],
     fb: { k: 'vivo', t: ['EN VIVO', 'Lo que entrega el jurado', ''] } },
   { n: 'El otro lado', st: 'reposo',
