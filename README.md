@@ -9,4 +9,4 @@ Sitio estático (sin build) para la defensa del 15-16 de diciembre de 2026. Sepa
 - Compatible con Chrome 63-69 (Tizen 5.0 trae Chromium 63 según Samsung): sin `?.`, `??`, clamp, inset, aspect-ratio ni gap en flex.
 
 ## Links cortos (vercel.json)
-/d deck · /v Flip vertical · /h Flip horizontal · /vb y /hb en calidad baja · /t prueba Flip · /pdf respaldo estático · /lv y /lh loops MP4 de las Flip (carpeta r/)
+/d deck · /v Flip vertical · /h Flip horizontal · /vb y /hb en calidad baja · /t prueba Flip · /c control remoto desde el celular (abrir una vez con /c#clave=XXXXXX o tocar «Cambiar clave») · /pdf respaldo estático · /lv y /lh loops MP4 de las Flip (carpeta r/)

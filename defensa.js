@@ -566,7 +566,16 @@
     var n = $('now'); if (n) n.innerHTML = '<b>' + (m + 1) + ' / ' + M.length + '</b> · ' + esc(SEC[secOf(m)].n) + ' · ' + esc(M[m].n);
     [].forEach.call(document.querySelectorAll('.mo'), function (b) { b.className = 'mo' + (+b.getAttribute('data-i') === m ? ' cur' : ''); });
   }
-  function present(m) { goAll(m); if (VIEW === 'deck') fijar(cur); }
+  // El deck también sigue al control remoto del celular (/c): adopta un momento nuevo escrito por otro, pero no
+  // rebota sus propios cambios (2,5 s de gracia tras avanzar desde el teclado o el clicker).
+  var remoteLast = null, localAt = 0;
+  function present(m) { goAll(m); if (VIEW === 'deck') { localAt = Date.now(); remoteLast = cur; fijar(cur); } }
+  function deckFollow() {
+    leer().then(function (r) {
+      if (!r || r.momento === remoteLast) return; remoteLast = r.momento;
+      if (Date.now() - localAt > 2500 && r.momento !== cur) goAll(r.momento);
+    }).catch(function () { });
+  }
   function follow() {
     leer().then(function (r) {
       net.fails = 0; net.lastOk = Date.now(); document.body.classList.remove('offline');
@@ -657,7 +666,8 @@
       if (VIEW === 'deck') {
         status(LOCAL ? 'Modo local' : clave ? 'Conectando…' : 'Sin clave: las Flip no te siguen', !clave && !LOCAL);
         var hideT = 0; document.addEventListener('mousemove', function () { document.body.classList.add('hud-on'); clearTimeout(hideT); hideT = setTimeout(function () { document.body.classList.remove('hud-on'); }, 2500); });
-        if (!LOCAL) leer().then(function (r) { if (r) goAll(r.momento); if (clave) status('Flip sincronizadas'); }).catch(function () { status('Sin conexión: el deck sigue, las Flip quedan en loop', true); });
+        if (!LOCAL) setInterval(deckFollow, 1000);
+        if (!LOCAL) leer().then(function (r) { if (r) { remoteLast = r.momento; goAll(r.momento); } if (clave) status('Flip sincronizadas'); }).catch(function () { status('Sin conexión: el deck sigue, las Flip quedan en loop', true); });
       }
     } else if (!LOCAL) { follow(); setInterval(follow, 1000); setInterval(offlineLoop, 1000); }
     goAll(cur);

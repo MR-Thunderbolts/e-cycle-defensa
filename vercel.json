@@ -1,13 +1,54 @@
 {
   "redirects": [
-    { "source": "/d", "destination": "/?p=deck", "permanent": false },
-    { "source": "/v", "destination": "/?p=fv", "permanent": false },
-    { "source": "/h", "destination": "/?p=fh", "permanent": false },
-    { "source": "/vb", "destination": "/?p=fv&q=bajo", "permanent": false },
-    { "source": "/hb", "destination": "/?p=fh&q=bajo", "permanent": false },
-    { "source": "/t", "destination": "/flip-prueba.html", "permanent": false },
-    { "source": "/pdf", "destination": "/r/presentacion.pdf", "permanent": false },
-    { "source": "/lv", "destination": "/r/loop-v.mp4", "permanent": false },
-    { "source": "/lh", "destination": "/r/loop-h.mp4", "permanent": false }
+    {
+      "source": "/d",
+      "destination": "/?p=deck",
+      "permanent": false
+    },
+    {
+      "source": "/v",
+      "destination": "/?p=fv",
+      "permanent": false
+    },
+    {
+      "source": "/h",
+      "destination": "/?p=fh",
+      "permanent": false
+    },
+    {
+      "source": "/vb",
+      "destination": "/?p=fv&q=bajo",
+      "permanent": false
+    },
+    {
+      "source": "/hb",
+      "destination": "/?p=fh&q=bajo",
+      "permanent": false
+    },
+    {
+      "source": "/t",
+      "destination": "/flip-prueba.html",
+      "permanent": false
+    },
+    {
+      "source": "/pdf",
+      "destination": "/r/presentacion.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/lv",
+      "destination": "/r/loop-v.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/lh",
+      "destination": "/r/loop-h.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/c",
+      "destination": "/control.html",
+      "permanent": false
+    }
   ]
 }

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<title>e-cycle · Control</title>
+<!-- Control remoto del deck desde el celular: escribe el momento en Supabase (rpc/defensa_fijar, con la clave de
+     presentador guardada en este teléfono). El deck y las dos Flip lo leen cada 1 s. La clave nunca va al repo. -->
+<style>
+html,body{margin:0;height:100%;background:#121212;color:#ecefed;font:16px/1.4 system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.w{display:flex;flex-direction:column;height:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;color:#9aa39f;font-size:14px}
+#st{font-weight:700}#st.ok{color:#1DE9B6}#st.bad{color:#f2a65a}
+.now{margin:18px 0 12px}.now small{display:block;color:#1DE9B6;font-weight:700;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.now b{display:block;font-size:30px;line-height:1.1;margin-top:6px}.now span{color:#9aa39f}
+.nx{color:#9aa39f;font-size:15px;margin-bottom:14px}
+.big{flex:1;display:flex;flex-direction:column}
+button{font:inherit;color:#ecefed;background:#1b1d1c;border:1px solid #2a2e2c;border-radius:20px;cursor:pointer}
+#next{flex:2;font-size:34px;font-weight:800;background:#0f3b31;border-color:#19B99A;margin-bottom:12px}
+#prev{flex:1;font-size:24px;font-weight:700}
+button:active{transform:scale(.98);filter:brightness(1.3)}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);grid-gap:6px;margin-top:14px}
+.grid button{height:44px;border-radius:12px;font-size:16px;color:#9aa39f}.grid button.cur{background:#19B99A;color:#121212;font-weight:800}
+.key{margin-top:12px;background:none;border:none;color:#6f7a76;font-size:13px;text-decoration:underline;padding:6px}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="top"><span>e-cycle · control del deck</span><span id="st">…</span></div>
+ <div class="now"><small id="sec">—</small><b id="nm">Conectando…</b><span id="pos"></span></div>
+ <div class="nx" id="nx"></div>
+ <div class="big"><button id="next">Siguiente →</button><button id="prev">← Anterior</button></div>
+ <div class="grid" id="grid"></div>
+ <button class="key" id="key">Cambiar clave</button>
+</div>
+<script src="contenido.js"></script>
+<script>
+(function(){
+var SB='https://iuywmhzzqmbwpynvtmha.supabase.co',KEY='sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL';
+var M=window.EC_MOMENTOS,S=window.EC_SECCIONES,cur=-1,clave=null,busy=0,lastTap=0;
+function $(i){return document.getElementById(i);}
+function secOf(m){for(var i=0;i<S.length;i++)if(S[i].m.indexOf(m)>=0)return S[i];return {n:''};}
+try{var hm=/clave=(\d+)/.exec(location.hash);if(hm){localStorage.setItem('ecDefClave',hm[1]);history.replaceState(null,'',location.pathname);}clave=localStorage.getItem('ecDefClave');}catch(e){}
+function ask(){var k=prompt('Clave del presentador (6 dígitos)');if(k){clave=k.trim();try{localStorage.setItem('ecDefClave',clave);}catch(e){}st('Clave guardada',1);}}
+function st(t,ok){var s=$('st');s.textContent=t;s.className=ok?'ok':'bad';}
+var g='';for(var i=0;i<M.length;i++)g+='<button data-i="'+i+'">'+(i+1)+'</button>';$('grid').innerHTML=g;
+function draw(){
+ if(cur<0)return;var m=M[cur];$('sec').textContent=secOf(cur).n;$('nm').textContent=m.n;$('pos').textContent=(cur+1)+' de '+M.length;
+ $('nx').textContent=cur<M.length-1?'Sigue: '+M[cur+1].n:'Último momento';
+ var b=$('grid').children;for(var i=0;i<b.length;i++)b[i].className=+b[i].getAttribute('data-i')===cur?'cur':'';
+}
+function leer(){
+ return fetch(SB+'/rest/v1/defensa_estado?id=eq.1&select=momento',{headers:{apikey:KEY},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){return a[0];});
+}
+function poll(){if(busy||Date.now()-lastTap<2000)return;leer().then(function(r){if(r&&r.momento!==cur){cur=r.momento;draw();}if(clave)st('Conectado',1);else st('Falta la clave');}).catch(function(){st('Sin conexión');});}
+function go(m){
+ m=Math.max(0,Math.min(M.length-1,m));if(!clave){ask();if(!clave)return;}
+ cur=m;draw();lastTap=Date.now();busy++;if(navigator.vibrate)navigator.vibrate(15);
+ fetch(SB+'/rest/v1/rpc/defensa_fijar',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_momento:m,p_paso:0,p_clave:clave})})
+ .then(function(r){busy--;if(r.status===400||r.status===401||r.status===403){st('Clave incorrecta');return;}if(!r.ok)throw 0;st('Enviado',1);})
+ .catch(function(){busy=Math.max(0,busy-1);st('No se envió: reintenta');});
+}
+$('next').onclick=function(){go(cur+1);};$('prev').onclick=function(){go(cur-1);};
+$('grid').onclick=function(e){var i=e.target.getAttribute('data-i');if(i!==null)go(+i);};
+$('key').onclick=ask;
+poll();setInterval(poll,1000);
+})();
+</script>
+</body>
+</html>
